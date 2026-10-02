@@ -1,0 +1,42 @@
+# Ablation on PianoVid-R, transcription only: No mixing across keys: the cross-key blocks keep only their MLP.
+experiment:
+  name: ablation_no_cross_key_blocks
+paths:
+  models_dir: runs              # run directory = <models_dir>/<experiment.name>
+model:
+  kwargs:
+    hidden_size: 384
+    num_attention_heads: 6
+    intermediate_size: 1536
+    layer_pattern: sstsstsstss
+    patch_size: [48, 9]
+    num_frames: 25
+    temporal_kernel: 15
+    shared_head_kernel: 9
+    spatial_mixing: none
+dataset:
+  data_root: ""              # PianoVid-R directory, e.g. dataset/pianovid_r
+  csv_path: dataset.csv
+  clip_len: 25
+  dense_eval_stride: 21
+  num_clips_per_chunk: 1
+  val_num_clips_per_chunk: 8
+  input_width_resize: 792
+  input_width_pad: 9
+  use_augmentation: true
+  spatial_augmentation: true
+  spatial_augmentation_strength: 3.0
+training:
+  seed: 2026
+  epochs: 100
+  batch_size: 16
+  learning_rate: 0.0001
+  betas: [0.9, 0.999]
+  optimizer_params: {weight_decay: 0.05}
+  scheduler: {warmup_ratio: 0.05, warmup_start_factor: 0.1, min_lr: 7e-07}
+  amp_dtype: bfloat16
+  max_grad_norm: 5.0
+  num_workers: 8
+  frame_loss_mode: balanced_support
+  onset_hard_negative_fraction: 0.1
+  multitask_loss_weights: {frame: 1.0, offset: 1.0, onset: 2.0, velocity: 1.0}

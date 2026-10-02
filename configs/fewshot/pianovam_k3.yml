@@ -1,0 +1,46 @@
+# Fine-tune the PianoVid-R transcription model on 3 PianoVAM recording(s) (App. D.5);
+# 10k updates, a snapshot at 3k. Make the index with tools/data/make_fewshot_csv.py.
+experiment:
+  name: fewshot_pianovam_k3
+paths:
+  models_dir: runs              # run directory = <models_dir>/<experiment.name>
+model:
+  pretrained_weights: ""     # path to the PianoVid-R transcription checkpoint
+  kwargs:
+    hidden_size: 384
+    num_attention_heads: 6
+    intermediate_size: 1536
+    layer_pattern: sstsstsstss
+    patch_size: [48, 9]
+    num_frames: 25
+    temporal_kernel: 15
+    shared_head_kernel: 9
+    spatial_mixing: local_attention
+    spatial_conv_kernel: 5
+dataset:
+  data_root: ""              # PianoVAM directory made by tools/data, e.g. dataset/pianovam
+  csv_path: fewshot_k3.csv
+  clip_len: 25
+  dense_eval_stride: 21
+  num_clips_per_chunk: 1
+  val_num_clips_per_chunk: 8
+  input_width_resize: 792
+  input_width_pad: 9
+  use_augmentation: true
+  spatial_augmentation: true
+  spatial_augmentation_strength: 3.0
+training:
+  seed: 2026
+  epochs: 40
+  batch_size: 16
+  learning_rate: 1e-05
+  betas: [0.9, 0.999]
+  optimizer_params: {weight_decay: 0.05}
+  scheduler: {warmup_ratio: 0.05, warmup_start_factor: 0.1, min_lr: 7e-07}
+  amp_dtype: bfloat16
+  max_grad_norm: 5.0
+  num_workers: 8
+  frame_loss_mode: balanced_support
+  onset_hard_negative_fraction: 0.1
+  multitask_loss_weights: {frame: 1.0, offset: 1.0, onset: 2.0, velocity: 1.0}
+  save_at_optimizer_steps: [3000]

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "geometry_id": "my-camera-800x144",
+  "scope": {
+    "camera": "describe your camera here"
+  },
+  "input": {
+    "width": 1920,
+    "height": 1080,
+    "crop_xywh": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "rotate_180_after_crop": false
+  },
+  "source_keybed_points_after_crop_and_rotation": {
+    "order": [
+      "LT",
+      "RT",
+      "RB",
+      "LB"
+    ],
+    "points": [
+      [
+        100,
+        400
+      ],
+      [
+        1820,
+        400
+      ],
+      [
+        1820,
+        560
+      ],
+      [
+        100,
+        560
+      ]
+    ],
+    "method": "replace with the pixel coordinates of the four corners of the 88-key bed (outer edge of A0 and C8, back and front of the white keys); the keyboard must be seen from above with the low keys on the left (use rotate_180_after_crop if the camera is upside down)"
+  },
+  "output": {
+    "width": 800,
+    "height": 144,
+    "layout_reference": {
+      "keybed_covers_full_width": true,
+      "keybed_front_row_approx": 98,
+      "context_rows_approx": 46
+    },
+    "sampling": {
+      "pipeline": "high_resolution_cubic_warp_then_area_downsample",
+      "intermediate_width": 3600,
+      "intermediate_height": 648,
+      "intermediate_target_keybed_points": [
+        [
+          0,
+          0
+        ],
+        [
+          3599,
+          0
+        ],
+        [
+          3599,
+          441
+        ],
+        [
+          0,
+          441
+        ]
+      ],
+      "warp_interpolation": "cubic",
+      "downsample_interpolation": "area"
+    },
+    "fps": 25.0,
+    "grayscale_default": false,
+    "border_mode": "replicate"
+  }
+}

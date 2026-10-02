@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "geometry_id": "pianovid-r-800x144",
+  "scope": {
+    "camera": "fixed PianoVid-R overhead camera (3840x2160)"
+  },
+  "input": {
+    "width": 3840,
+    "height": 2160,
+    "crop_xywh": [
+      70,
+      540,
+      3600,
+      820
+    ],
+    "rotate_180_after_crop": true
+  },
+  "source_keybed_points_after_crop_and_rotation": {
+    "order": [
+      "LT",
+      "RT",
+      "RB",
+      "LB"
+    ],
+    "points": [
+      [
+        48,
+        55
+      ],
+      [
+        3552,
+        70
+      ],
+      [
+        3584,
+        491
+      ],
+      [
+        20,
+        491
+      ]
+    ],
+    "method": "manual selection on the 3600x820 region"
+  },
+  "output": {
+    "width": 800,
+    "height": 144,
+    "layout_reference": {
+      "keybed_covers_full_width": true,
+      "keybed_front_row_approx": 98,
+      "context_rows_approx": 46
+    },
+    "sampling": {
+      "pipeline": "high_resolution_cubic_warp_then_area_downsample",
+      "intermediate_width": 3600,
+      "intermediate_height": 648,
+      "intermediate_target_keybed_points": [
+        [
+          0,
+          0
+        ],
+        [
+          3599,
+          0
+        ],
+        [
+          3599,
+          441
+        ],
+        [
+          0,
+          441
+        ]
+      ],
+      "warp_interpolation": "cubic",
+      "downsample_interpolation": "area"
+    },
+    "fps": 25.0,
+    "grayscale_default": false,
+    "border_mode": "replicate"
+  }
+}

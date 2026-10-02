@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PianoLite · PianoVid-R</title>
+<meta name="description" content="Notes and fingers from silent piano video: PianoVid-R, 80 pianists with MIDI from the instrument, and PianoLite, a model that keeps one feature per key.">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --fg: #15181e; --muted: #5d6370; --line: #e6e3dc;
+    --ink: #15181e; --ink-fg: #fbfaf7; --accent: #37506d; --left: #3c6ee6; --right: #e63c3c; --err: #c800aa;
+    --chip: #f1efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101216; --surface: #171a20; --fg: #eceef2; --muted: #a2a8b4; --line: #2a2e36;
+      --ink: #eceef2; --ink-fg: #101216; --accent: #9db8d8; --chip: #1f232b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 54px; }
+  nav .brand { font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+  nav .brand span { color: var(--muted); font-weight: 500; }
+  nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 0.92rem; }
+  nav ul a { text-decoration: none; color: var(--muted); }
+  nav ul a:hover { color: var(--fg); }
+  @media (max-width: 640px) { nav ul { display: none; } }
+
+  /* hero */
+  header.hero { padding: 72px 0 28px; text-align: center; }
+  .eyebrow { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.8rem); line-height: 1.04; letter-spacing: -0.035em; margin: 0 auto; font-weight: 750; }
+  .lede { font-size: clamp(1rem, 1.6vw, 1.12rem); color: var(--muted); max-width: none; margin: 22px auto 0; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 30px 0 0; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px;
+         font-size: 0.95rem; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--muted); }
+  .btn small { font-weight: 450; opacity: 0.8; }
+  .btn.live { background: var(--ink); color: var(--ink-fg); border-color: var(--ink); }
+  .authors { margin: 30px 0 0; font-size: 0.98rem; }
+  .authors span { white-space: nowrap; }
+  .authors .aff { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+
+  /* media */
+  .stage { margin: 40px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+           padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px -18px rgba(0,0,0,.18); }
+  .stage video, .stage img { display: block; width: 100%; height: auto; border-radius: 8px; background: #fff; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 12px 6px 4px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--chip); border-radius: 999px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 13px; border-radius: 999px;
+                font: 600 0.84rem/1.2 inherit; font-family: inherit; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg-label { font-size: 0.8rem; color: var(--muted); margin-right: 6px; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+  .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .note { font-size: 0.84rem; color: var(--muted); margin: 10px 6px 2px; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 64px 0 0;
+           border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stats div { padding: 26px 18px; text-align: center; }
+  .stats div + div { border-left: 1px solid var(--line); }
+  .stats b { display: block; font-size: clamp(1.7rem, 3.6vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.1; }
+  .stats span { color: var(--muted); font-size: 0.88rem; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); }
+    .stats div:nth-child(3) { border-left: 0; } .stats div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+  /* sections */
+  section.wrap { padding-top: 96px; }
+  .kicker { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 650; margin: 0 0 10px; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; margin: 0; font-weight: 720; }
+  .sub { color: var(--muted); font-size: 1.08rem; max-width: none; margin: 14px 0 0; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 20px 18px; }
+  .card .n { font-size: 0.8rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
+  .card h3 { margin: 6px 0 6px; font-size: 1.08rem; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 820px) { .cards { grid-template-columns: 1fr; } }
+
+  footer { margin: 110px 0 0; padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; }
+  footer .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
+  footer h4 { color: var(--fg); margin: 0 0 8px; font-size: 0.9rem; }
+  footer pre { margin: 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+               font-size: 0.78rem; white-space: pre-wrap; }
+  @media (max-width: 720px) { footer .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">PianoLite <span>· PianoVid-R</span></a>
+    <ul>
+      <li><a href="#watch">Watch</a></li>
+      <li><a href="#transfer">New piano</a></li>
+      <li><a href="#dataset">Dataset</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#score">Score</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero wrap">
+    <p class="eyebrow">Visual piano transcription · Fingering recognition</p>
+    <h1>Notes and fingers, from silent piano video.</h1>
+    <p class="lede">PianoLite predicts notes and fingering from overhead video alone, trained on PianoVid-R, a dataset of 80 pianists.</p>
+    <div class="buttons">
+      <span class="btn">Paper <small>soon</small></span>
+      <span class="btn">Dataset <small>soon</small></span>
+      <span class="btn">Code <small>soon</small></span>
+    </div>
+    <div class="authors">
+      <span>Jianzhe Liu<sup>*1,2</sup></span> &nbsp;·&nbsp; <span>Danqing Chen<sup>*1,2</sup></span> &nbsp;·&nbsp; <span>Inken Grüner<sup>1</sup></span> &nbsp;·&nbsp; <span>A. Sophia Koepke<sup>1,2,3</sup></span>
+      <div class="aff"><span><sup>1</sup>Technical University of Munich</span> &nbsp; <span><sup>2</sup>MCML</span> &nbsp; <span><sup>3</sup>University of Tübingen, Tübingen AI Center</span> &nbsp; · &nbsp; <span><sup>*</sup>Equal contribution</span></div>
+    </div>
+  </header>
+
+  <div class="wrap" id="watch">
+    <div class="stage">
+      <video id="v-hero" autoplay muted loop playsinline controls preload="auto" poster="assets/video/hero_poster.jpg">
+        <source src="assets/video/hero_predaudio.mp4" type="video/mp4">
+      </video>
+      <div class="controls">
+        <div><span class="seg-label">Sound</span>
+          <div class="seg" data-target="v-hero">
+            <button type="button" data-src="assets/video/hero_predaudio.mp4" aria-pressed="true">Predicted notes</button>
+            <button type="button" data-src="assets/video/hero_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
+            <button type="button" data-src="assets/video/hero_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
+          </div>
+        </div>
+        <div class="key">
+          <span><i style="background:var(--left)"></i>left-hand finger</span>
+          <span><i style="background:var(--right)"></i>right-hand finger</span>
+          <span><i style="background:var(--err)"></i>wrong finger: predicted(true)</span>
+          <span><i style="background:#37506d"></i>correct note</span>
+          <span><i style="background:#f2a541"></i>missed</span>
+          <span><i style="background:#4db6ac"></i>extra</span>
+        </div>
+      </div>
+      <p class="note">20 s from the PianoVid-R test set: the window whose note and finger accuracy are closest to the test-set average. 189 of 204 notes detected, about 80% of fingers correct. All sound is synthesized with the same piano. The first two options compare notes only; the third adds the pedal recorded by the Disklavier, which the model does not predict.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div><b>80</b><span>pianists</span></div>
+      <div><b>39.6 h</b><span>overhead video</span></div>
+      <div><b>815k</b><span>notes, MIDI from the piano</span></div>
+      <div><b>98%</b><span>of notes with a finger label</span></div>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <p class="kicker">Fast playing</p>
+    <h2>17 notes per second, both hands.</h2>
+    <p class="sub">A dense section from another pianist, selected the same way. Most fingering errors are on the correct hand.</p>
+    <div class="stage">
+      <video id="v-fast" muted loop playsinline controls preload="metadata" poster="assets/video/fast_poster.jpg">
+        <source src="assets/video/fast_predaudio.mp4" type="video/mp4">
+      </video>
+      <div class="controls">
+        <div><span class="seg-label">Sound</span>
+          <div class="seg" data-target="v-fast">
+            <button type="button" data-src="assets/video/fast_predaudio.mp4" aria-pressed="true">Predicted notes</button>
+            <button type="button" data-src="assets/video/fast_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
+            <button type="button" data-src="assets/video/fast_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
+          </div>
+        </div>
+        <div class="key"><span>323 of 351 notes found</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="transfer">
+    <p class="kicker">A piano it has never seen</p>
+    <h2>A new piano, without retraining.</h2>
+    <p class="sub">PianoVAM was recorded on a different piano, with a different camera, in a different room. The model trained on PianoVid-R is applied to it as is.</p>
+    <div class="stage">
+      <video id="v-transfer" muted loop playsinline controls preload="metadata" poster="assets/video/vamfingers_poster.jpg">
+        <source src="assets/video/vamfingers_predaudio.mp4" type="video/mp4">
+      </video>
+      <div class="controls">
+        <div><span class="seg-label">Sound</span>
+          <div class="seg" data-target="v-transfer">
+            <button type="button" data-src="assets/video/vamfingers_predaudio.mp4" aria-pressed="true">Predicted notes</button>
+            <button type="button" data-src="assets/video/vamfingers_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
+          </div>
+        </div>
+        <div class="key">
+          <span><i style="background:var(--left)"></i>left-hand finger</span>
+          <span><i style="background:var(--right)"></i>right-hand finger</span>
+          <span><i style="background:#37506d"></i>correct note</span>
+          <span><i style="background:#f2a541"></i>missed</span>
+          <span><i style="background:#4db6ac"></i>extra</span>
+        </div>
+      </div>
+      <p class="note">15 s of a PianoVAM test recording: the window whose note accuracy is closest to the test-set average (excluding the session with shifted labels). 88 of 134 notes detected within 100 ms. PianoVAM's fingering labels are not public, so wrong fingers are not marked. Video: Kim et al., <a href="https://huggingface.co/datasets/PianoVAM/PianoVAM_v1">PianoVAM</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; this clip is shared under the same license.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="dataset">
+    <p class="kicker">PianoVid-R</p>
+    <h2>80 pianists, one Disklavier, every note recorded.</h2>
+    <p class="sub">Each recording pairs overhead video with the MIDI recorded by the piano, so onsets, key releases and velocities come from the instrument rather than from audio transcription.</p>
+    <div class="stage">
+      <video muted loop playsinline controls preload="metadata" poster="assets/video/dataset_montage_poster.jpg">
+        <source src="assets/video/dataset_montage.mp4" type="video/mp4">
+      </video>
+      <p class="note">Six of the 80 pianists, 4 s each, from the middle of their test recordings. Sound synthesized from the recorded MIDI, with pedal.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="n">RECORDING</div><h3>MIDI from the instrument</h3><p>A fixed overhead camera over a Yamaha Disklavier. Video and MIDI are aligned to within one frame for almost every recording.</p></div>
+      <div class="card"><div class="n">FINGERS</div><h3>A finger for 98% of notes</h3><p>Hands reconstructed in 3D and matched to the keys at each onset. A manual check agrees with 95.6% of them, and every disagreement is on the correct hand.</p></div>
+      <div class="card"><div class="n">SPLITS</div><h3>No pianist seen twice</h3><p>Training, validation and test share no pianist, and the test set holds the densest playing: 9.2 notes per second.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="how">
+    <p class="kicker">How it works</p>
+    <h2>One feature vector per key, throughout the network.</h2>
+    <p class="sub">Earlier models pool each frame into a single vector before predicting notes, which removes the link between features and individual keys. PianoLite keeps one feature vector per key.</p>
+    <div class="cards">
+      <div class="card"><div class="n">01</div><h3>One token per key</h3><p>Each rectified frame is split into one strip per key, and each strip becomes one token.</p></div>
+      <div class="card"><div class="n">02</div><h3>Across keys and over time</h3><p>Neighboring keys exchange information within each frame, and each key is tracked across one second of video.</p></div>
+      <div class="card"><div class="n">03</div><h3>Notes and fingers from the same features</h3><p>Two heads read the same per-key features: one predicts onset, key release and velocity, the other the finger.</p></div>
+    </div>
+    <div class="stage">
+      <img src="assets/img/overview.png" alt="PianoLite: key alignment, cross-key and temporal blocks, and parallel transcription and fingering heads.">
+    </div>
+  </section>
+
+  <section class="wrap" id="score">
+    <p class="kicker">From fingers to notation</p>
+    <h2>Predicted fingers can go straight into a score.</h2>
+    <p class="sub">Notes and fingers can be exported together as a fingered MusicXML score. Below is the first clip on this page, converted automatically: right hand on the upper staff, left hand on the lower, the predicted finger above each note.</p>
+    <div class="stage">
+      <img src="assets/img/hero_score.svg" alt="Fingered score of the first clip on this page" loading="lazy">
+      <p class="note">Red: the predicted finger differs from the label, written as predicted(label); L and R mark a wrong hand. Rhythm, beats and bar lines are estimated from the predicted onsets alone, so the notation is rough: a transcription of this performance, not the printed piece. Download: <a href="assets/img/hero_score.musicxml" download>MusicXML</a> · <a href="assets/img/hero_score.mid" download>MIDI</a> (one track per hand).</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap cols">
+      <div>
+        <h4>Citation</h4>
+        <pre>Coming soon.</pre>
+      </div>
+      <div>
+        <h4>PianoLite · PianoVid-R</h4>
+        <p style="margin:0">Technical University of Munich · MCML · University of Tübingen<br>
+        Contact: jianzhe.liu@tum.de<br>
+        Paper, dataset and code will be linked here when released.</p>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<script>
+  document.querySelectorAll(".seg").forEach(function (group) {
+    var v = document.getElementById(group.dataset.target);
+    var buttons = group.querySelectorAll("button");
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = v.currentTime, playing = !v.paused || v.autoplay;
+        v.muted = false;
+        if (b.getAttribute("aria-pressed") !== "true") {
+          v.src = b.dataset.src;
+          v.addEventListener("loadedmetadata", function once() {
+            v.removeEventListener("loadedmetadata", once);
+            v.currentTime = t; if (playing) v.play();
+          });
+          buttons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        } else if (v.paused) { v.play(); }
+      });
+    });
+  });
+  // play the other clips when they scroll into view, pause when they leave
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.play().catch(function(){}); } else { e.target.pause(); } });
+    }, { threshold: 0.4 });
+    document.querySelectorAll("video:not(#v-hero)").forEach(function (v) { io.observe(v); });
+  }
+</script>
+</body>
+</html>

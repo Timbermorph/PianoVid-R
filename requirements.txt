@@ -1,0 +1,16 @@
+# Python 3.9-3.11; tested with Python 3.9, PyTorch 2.6 + CUDA 12.4
+torch>=2.1
+torchvision>=0.16
+decord==0.6.0
+numpy<2
+pandas
+pyyaml
+opencv-python
+mir_eval==0.8.2
+pretty_midi
+mido
+# fingered MusicXML (beat tracking) and score rendering
+librosa
+verovio
+cairosvg
+pypdf

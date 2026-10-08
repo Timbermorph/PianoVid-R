@@ -36,25 +36,12 @@ hold `finger_roll` `[num_frames, 88]` with 0 = no onset, 1-5 = left thumb..littl
 the onsets, pianist-disjoint splits. All pianists consented to the recording and its
 release.
 
-Download: coming soon (the link will also be posted on the
-[project page](https://timbermorph.github.io/PianoLite/)).
-
-License: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). By using the
-dataset you also agree to the following terms:
-
-- Use it for non-commercial research and teaching only.
-- Do not attempt to identify the pianists, and do not redistribute the videos outside the
-  official download; point others to the official download instead.
-- Cite the paper in work that uses the dataset.
-- If a pianist withdraws consent, the affected recordings are removed in the next release;
-  please delete them from your copy when notified.
-
-Contact: jianzhe.liu@tum.de
+Download: [Hugging Face](https://huggingface.co/datasets/Timbermorph/PianoVid-R). License and terms: see the main README.
 
 ## PianoVAM (transfer, few-shot adaptation, in-domain comparison)
 
 Download PianoVAM v1.1 from [Hugging Face](https://huggingface.co/datasets/PianoVAM/PianoVAM_v1)
-(license CC BY-NC-SA 4.0), then:
+then:
 
 ```bash
 python tools/data/preprocess_pianovam.py --source-root <PianoVAM_v1> --output-root dataset/pianovam

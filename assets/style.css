@@ -1,0 +1,72 @@
+:root { --bg:#fff; --surface:#fff; --fg:#363636; --muted:#626262; --line:#e5e5e5;
+    --accent:#1675bf; --left:#3c6ee6; --right:#e63c3c; --err:#c800aa; --chip:#f3f3f3; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:24px; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.65 "Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  a:focus-visible, button:focus-visible { outline:3px solid #1675bf; outline-offset:4px; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
+  header.hero { max-width:1100px; padding-top:66px; padding-bottom:12px; text-align:center; }
+  h1 { margin:0 auto 26px; font-size:clamp(1.9rem,4.1vw,3rem); line-height:1.16; letter-spacing:-.035em; font-weight:600; }
+  h1 .project-name { display:block; margin-bottom:10px; font-size:.62em; letter-spacing:-.02em; }
+  .authors { font-size:1.16rem; line-height:1.8; }
+  .authors > span { color:var(--accent); white-space:nowrap; }
+  sup { font-size:.65em; }
+  .authors .aff { max-width:860px; margin:10px auto 0; font-size:1rem; color:var(--fg); }
+  .authors .aff span { display:inline-block; }
+  .contribution { margin:6px 0 0; font-size:.85rem; color:var(--muted); }
+  .buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin:24px 0 16px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border-radius:999px; padding:8px 19px; background:#363636; color:#fff; font-size:.94rem; line-height:1.5; }
+  a.btn:hover { background:#505050; text-decoration:none; }
+  .btn.pending { background:#efefef; color:#626262; }
+  .btn small { font-size:.73rem; }
+  .section-links { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 23px; margin:18px 0 12px; font-size:.9rem; }
+  .stage { margin:28px auto 0; }
+  .stage.two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .stage figure { margin:0; }
+  .stage figcaption { font-size:.85rem; color:var(--muted); margin-top:6px; line-height:1.5; }
+  .gallery h3 { margin:48px 0 6px; font-size:1.3rem; font-weight:600; }
+  .gallery .tier-note { margin:0 0 18px; color:var(--muted); font-size:.95rem; }
+  .gallery .grid { display:grid; grid-template-columns:1fr 1fr; gap:26px 22px; }
+  .gallery .clip video { width:100%; height:auto; display:block; background:#fff; border-radius:3px; }
+  .gallery .clip .stats { font-size:.85rem; color:var(--muted); margin:8px 0 0; line-height:1.5; }
+  .gallery .clip .seg button { padding:5px 9px; font-size:.8rem; }
+  .stage video, .stage img { display:block; width:100%; height:auto; background:#fff; border-radius:3px; }
+  .teaser-caption { max-width:820px; margin:22px auto 0; text-align:center; font-size:1.2rem; line-height:1.5; }
+  .controls { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 0 4px; }
+  .controls > div:first-child { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 16px; }
+  .seg { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+  .seg button { appearance:none; border:1px solid #b9c0c7; background:#fff; color:#424b54; padding:8px 12px; border-radius:2px; font:400 .88rem/1.5 "Helvetica Neue",Arial,sans-serif; cursor:pointer; }
+  .seg button:hover { border-color:#567a99; background:#f4f7fa; }
+  .seg button[aria-pressed="true"] { color:#20557e; border-color:#567a99; background:#eaf2f8; }
+  .seg-label { font-size:.88rem; color:var(--muted); }
+  .key { display:flex; justify-content:center; flex-wrap:wrap; gap:5px 14px; font-size:.76rem; color:var(--muted); }
+  .key i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+  .note { font-size:.85rem; color:var(--muted); margin:12px 0 0; line-height:1.6; }
+  section.wrap { padding-top:64px; }
+  h2 { margin:0 0 18px; font-size:2rem; line-height:1.2; font-weight:600; letter-spacing:-.025em; text-align:center; }
+  .sub { margin:0 auto; max-width:850px; }
+  .prose { max-width:850px; margin:24px auto 0; }
+  .prose p { margin:0 0 16px; }
+  .prose p:last-child { margin-bottom:0; }
+  .abstract { margin-top:52px; background:#f5f5f5; padding:42px 0; }
+  .abstract .wrap { max-width:880px; }
+  .abstract p { margin:0; text-align:justify; }
+  footer { margin-top:70px; padding:40px 0 48px; background:#f5f5f5; color:var(--muted); font-size:.88rem; }
+  footer .cols { display:grid; grid-template-columns:1fr 1fr; gap:35px; }
+  footer h4 { color:var(--fg); margin:0 0 12px; font-size:1.1rem; }
+  footer pre { padding:16px; background:#eaeaea; border-radius:4px; white-space:pre-wrap; font-size:.85rem; }
+  @media(max-width:640px) {
+    .wrap { padding-left:18px; padding-right:18px; }
+    header.hero { padding-top:36px; }
+    .authors { font-size:1rem; }
+    .authors .aff { font-size:.88rem; }
+    footer .cols { grid-template-columns:1fr; gap:20px; }
+    section.wrap { padding-top:44px; }
+    h2 { font-size:1.65rem; }
+    .abstract p { text-align:left; }
+    .stage.two, .gallery .grid { grid-template-columns:1fr; }
+    .teaser-caption { font-size:1.05rem; }
+  }
+  @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }

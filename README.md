@@ -53,25 +53,7 @@ dataset/pianovid_r/
 ```
 
 Download it from [Hugging Face](https://huggingface.co/datasets/Timbermorph/PianoVid-R) into
-`dataset/pianovid_r/`. The other two datasets of the paper are prepared from their own
-releases: for [PianoVAM](https://huggingface.co/datasets/PianoVAM/PianoVAM_v1) (transfer
-and few-shot adaptation)
-
-```bash
-python tools/data/preprocess_pianovam.py --source-root <PianoVAM_v1> --output-root dataset/pianovam
-python tools/data/add_pianovam_offset_velocity.py --root dataset/pianovam
-python tools/data/make_fewshot_csv.py --root dataset/pianovam
-```
-
-and for the R3s test set released with [V2N](https://github.com/yonghyunk1m/V2N)
-(zero-shot transfer)
-
-```bash
-python tools/data/preprocess_r3s.py --hdf5 <R3s_test>/r3.hdf5 --labels <r3s>/TSV_original --dataset r3s --output-root dataset/r3s
-```
-
-Each prepared dataset has the same layout as PianoVid-R; point `dataset.data_root` in the
-config to its directory.
+`dataset/pianovid_r/`.
 
 ## Installation
 

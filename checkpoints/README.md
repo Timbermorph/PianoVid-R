@@ -1,7 +1,12 @@
 # Checkpoints
 
-Download the files from the [release](https://github.com/Timbermorph/PianoLite/releases/tag/v1.0)
-into this directory. Each entry lists the config it was trained with and the decoding
+Download the files from the [v1.0 release](https://github.com/Timbermorph/PianoLite/releases/tag/v1.0)
+into this directory; each file is at
+`https://github.com/Timbermorph/PianoLite/releases/download/v1.0/<file>`, for example
+
+```bash
+wget -P checkpoints https://github.com/Timbermorph/PianoLite/releases/download/v1.0/pianolite_joint_pianovid_r.pth
+``` Each entry lists the config it was trained with and the decoding
 thresholds (onset / note termination) selected on the validation split of its training
 data; pass them to `predict.py`, and to `pianolite.evaluate --skip-val` for transfer.
 

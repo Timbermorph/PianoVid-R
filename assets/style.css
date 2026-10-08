@@ -33,15 +33,16 @@
   .two-col .clip + .clip { margin-top:18px; }
   .two-col .seg button { padding:5px 9px; font-size:.8rem; }
   .two-col .controls { padding:8px 0 0; }
+  .tabs.ghost, .controls.ghost { visibility:hidden; }
   .col-title { margin:0 0 8px; text-align:center; font-size:1.05rem; font-weight:600; }
   .two-col .player .play { width:56px; height:56px; margin:-28px 0 0 -28px; }
   .two-col .player .play span { border-width:11px 0 11px 19px; }
   .carousel .slide { display:none; }
   .carousel .slide.active { display:block; }
-  .carousel .tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 14px; }
-  .carousel .tabs button { appearance:none; border:1px solid #b9c0c7; background:#fff; color:#424b54; padding:8px 16px; border-radius:999px; font:500 .92rem/1.4 "Helvetica Neue",Arial,sans-serif; cursor:pointer; }
-  .carousel .tabs button:hover { border-color:#567a99; }
-  .carousel .tabs button[aria-pressed="true"] { background:#363636; border-color:#363636; color:#fff; }
+  .tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 14px; }
+  .tabs button { appearance:none; border:1px solid #b9c0c7; background:#fff; color:#424b54; padding:8px 16px; border-radius:999px; font:500 .92rem/1.4 "Helvetica Neue",Arial,sans-serif; cursor:pointer; }
+  .tabs button:hover { border-color:#567a99; }
+  .tabs button[aria-pressed="true"] { background:#363636; border-color:#363636; color:#fff; }
   .carousel .key { margin-top:14px; }
   .carousel .note { margin-bottom:0; }
   .slide-title { margin:0 0 4px; text-align:center; font-size:1.15rem; font-weight:600; }

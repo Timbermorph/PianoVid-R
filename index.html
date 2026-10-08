@@ -146,14 +146,18 @@
     <p class="sub">39.6 hours of video recordings from 80 pianists, paired with 815k notes recorded as MIDI directly from a Yamaha Disklavier and with fingering labels for 98% of the notes, derived from the video. Training, validation and test sets share no pianist. The playing ranges from slow chorales to over 15 notes per second; the test set is the densest. Left, training recordings with their labels; right, test recordings with the notes and fingers predicted by PianoLite.</p>
     <div class="two-col">
       <div class="tray">
-        <p class="col-title">Training set: video, recorded MIDI, finger labels</p>
-        <p class="slide-sub">sound: the recorded MIDI with pedal</p>
+        <p class="col-title">Training set &amp; finger labels</p>
+        <div class="tabs ghost" aria-hidden="true"><button type="button" tabindex="-1">Slow</button></div>
+        <p class="slide-sub">4.3 notes per second on average · sound: recorded MIDI with pedal</p>
         <div class="clip">
         <div class="player">
           <video aria-label="Training clip 1" id="v-train-1" muted playsinline controls preload="metadata" poster="assets/video/train_1_poster.jpg">
             <source src="assets/video/train_1_refpedalaudio.mp4" type="video/mp4">
           </video>
           <button type="button" class="play" aria-label="Play"><span></span></button>
+        </div>
+        <div class="controls ghost" aria-hidden="true">
+          <div><span class="seg-label">Audio:</span><div class="seg"><button type="button" tabindex="-1">Predicted notes</button></div></div>
         </div>
         </div>
         <div class="clip">
@@ -163,6 +167,9 @@
           </video>
           <button type="button" class="play" aria-label="Play"><span></span></button>
         </div>
+        <div class="controls ghost" aria-hidden="true">
+          <div><span class="seg-label">Audio:</span><div class="seg"><button type="button" tabindex="-1">Predicted notes</button></div></div>
+        </div>
         </div>
         <div class="clip">
         <div class="player">
@@ -171,10 +178,13 @@
           </video>
           <button type="button" class="play" aria-label="Play"><span></span></button>
         </div>
+        <div class="controls ghost" aria-hidden="true">
+          <div><span class="seg-label">Audio:</span><div class="seg"><button type="button" tabindex="-1">Predicted notes</button></div></div>
+        </div>
         </div>
       </div>
       <div class="tray carousel" aria-label="Test clips by speed">
-        <p class="col-title">Test set: PianoLite predictions</p>
+        <p class="col-title">Test set &amp; PianoLite predictions</p>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" aria-pressed="true">Slow</button>
         <button type="button" role="tab" aria-pressed="false">Moderate</button>

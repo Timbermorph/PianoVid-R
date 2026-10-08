@@ -3,7 +3,7 @@
 Project page for *A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition*
 (Jianzhe Liu, Danqing Chen, Inken Grüner, A. Sophia Koepke).
 
-Page: https://timbermorph.github.io/PianoLite/ (gallery: https://timbermorph.github.io/PianoLite/gallery.html)
+Page: https://timbermorph.github.io/PianoLite/
 
 Code and model weights: https://github.com/Timbermorph/PianoLite. Dataset: https://huggingface.co/datasets/Timbermorph/PianoVid-R.
 

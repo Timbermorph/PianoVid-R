@@ -1,29 +1,32 @@
+// audio toggle: switch the soundtrack file, keep the playback position
 document.querySelectorAll(".seg").forEach(function (group) {
-    var v = document.getElementById(group.dataset.target);
-    var buttons = group.querySelectorAll("button");
-    buttons.forEach(function (b) {
-      b.addEventListener("click", function () {
-        var t = v.currentTime, playing = !v.paused || v.autoplay;
-        v.muted = false;
-        if (b.getAttribute("aria-pressed") !== "true") {
-          v.src = b.dataset.src;
-          v.addEventListener("loadedmetadata", function once() {
-            v.removeEventListener("loadedmetadata", once);
-            v.currentTime = t; if (playing) v.play().catch(function(){});
-          });
-          buttons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-        } else if (v.paused) { v.play().catch(function(){}); }
-      });
+  var v = document.getElementById(group.dataset.target);
+  var buttons = group.querySelectorAll("button");
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = v.currentTime, playing = !v.paused;
+      v.muted = false;
+      if (b.getAttribute("aria-pressed") !== "true") {
+        v.src = b.dataset.src;
+        v.addEventListener("loadedmetadata", function once() {
+          v.removeEventListener("loadedmetadata", once);
+          v.currentTime = t; if (playing) v.play().catch(function(){});
+        });
+        buttons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      }
     });
   });
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion) {
-    document.querySelectorAll("video").forEach(function(v) { v.autoplay = false; v.pause(); });
+});
+// carousels: one slide visible, arrows and dots, videos pause when their slide is left
+document.querySelectorAll(".carousel").forEach(function (c) {
+  var slides = c.querySelectorAll(".slide"), dots = c.querySelectorAll(".dots button"), i = 0;
+  function show(k) {
+    slides[i].querySelectorAll("video").forEach(function (v) { v.pause(); });
+    i = (k + slides.length) % slides.length;
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === i); });
+    dots.forEach(function (d, j) { d.setAttribute("aria-pressed", j === i ? "true" : "false"); });
   }
-  // play the other clips when they scroll into view, pause when they leave
-  if (!reducedMotion && "IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.play().catch(function(){}); } else { e.target.pause(); } });
-    }, { threshold: 0.4 });
-    document.querySelectorAll("video:not(#v-hero)").forEach(function (v) { io.observe(v); });
-  }
+  c.querySelector(".arrow.prev").addEventListener("click", function () { show(i - 1); });
+  c.querySelector(".arrow.next").addEventListener("click", function () { show(i + 1); });
+  dots.forEach(function (d, j) { d.addEventListener("click", function () { show(j); }); });
+});

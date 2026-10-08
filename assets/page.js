@@ -30,3 +30,11 @@ document.querySelectorAll(".carousel").forEach(function (c) {
   c.querySelector(".arrow.next").addEventListener("click", function () { show(i + 1); });
   dots.forEach(function (d, j) { d.addEventListener("click", function () { show(j); }); });
 });
+// centre play button: shown while a video is paused, hidden while it plays
+document.querySelectorAll(".player").forEach(function (p) {
+  var v = p.querySelector("video"), b = p.querySelector(".play");
+  b.addEventListener("click", function () { v.play().catch(function(){}); });
+  v.addEventListener("play", function () { p.classList.add("playing"); });
+  v.addEventListener("pause", function () { p.classList.remove("playing"); });
+  v.addEventListener("ended", function () { p.classList.remove("playing"); });
+});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PianoLite · PianoVid-R</title>
-<meta name="description" content="Notes and fingers from silent piano video: PianoVid-R, 80 pianists with MIDI from the instrument, and PianoLite, a model that keeps one feature per key.">
+<meta name="description" content="Notes and fingers from silent piano video: PianoVid-R, video recordings from 80 pianists with MIDI from the instrument, and PianoLite, a model that keeps key-level features.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
   <header class="hero wrap">
     <h1><span class="project-name">PianoLite &amp; PianoVid-R</span>A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition</h1>
     <div class="authors">
-      <span>Jianzhe Liu<sup>*1,2</sup></span> &nbsp;·&nbsp; <span>Danqing Chen<sup>*1,2</sup></span> &nbsp;·&nbsp; <span>Inken Grüner<sup>1</sup></span> &nbsp;·&nbsp; <span>A. Sophia Koepke<sup>1,2,3</sup></span>
+      <span><a href="https://timbermorph.github.io/">Jianzhe Liu</a><sup>*1,2</sup></span> &nbsp;·&nbsp; <span><a href="https://www.linkedin.com/in/danqingchen-0b57b2205/">Danqing Chen</a><sup>*1,2</sup></span> &nbsp;·&nbsp; <span>Inken Grüner<sup>1</sup></span> &nbsp;·&nbsp; <span><a href="https://akoepke.github.io/">A. Sophia Koepke</a><sup>1,2,3</sup></span>
       <div class="aff"><span><sup>1</sup>Technical University of Munich</span> &nbsp; <span><sup>2</sup>MCML</span> &nbsp; <span><sup>3</sup>University of Tübingen, Tübingen AI Center</span></div>
     </div>
     <p class="contribution"><sup>*</sup> Equal contribution</p>
@@ -21,6 +21,7 @@
       <a class="btn" href="https://arxiv.org/abs/XXXX.XXXXX">Paper</a>
       <a class="btn" href="https://github.com/Timbermorph/PianoLite">Code</a>
       <a class="btn" href="https://huggingface.co/datasets/Timbermorph/PianoVid-R">Dataset</a>
+      <a class="btn" href="gallery.html">Gallery</a>
       <a class="btn" href="#watch">▶ Watch demo</a>
     </div>
     <nav class="section-links" aria-label="Page sections">
@@ -29,14 +30,17 @@
   </header>
 
   <div class="wrap" id="watch">
-    <p class="teaser-caption"><strong>Notes and fingers, from silent piano video.</strong><br>PianoLite transcribes overhead video into notes and fingering.</p>
+    <p class="teaser-caption"><strong>Notes and fingers, from silent piano video.</strong><br>PianoLite predicts the notes played and the fingers playing them from video alone.</p>
     <div class="stage carousel" aria-label="Demo clips">
       <button type="button" class="arrow prev" aria-label="Previous clip">‹</button>
       <button type="button" class="arrow next" aria-label="Next clip">›</button>
       <div class="slide active">
-        <video aria-label="Beethoven, Moonlight Sonata, first movement, bars 1–4" id="v-hero" muted playsinline controls preload="metadata" poster="assets/video/hero_poster.jpg">
-          <source src="assets/video/hero_predaudio.mp4" type="video/mp4">
-        </video>
+        <div class="player">
+          <video aria-label="Beethoven, Moonlight Sonata, first movement, bars 1–4" id="v-hero" muted playsinline controls preload="metadata" poster="assets/video/hero_poster.jpg">
+            <source src="assets/video/hero_predaudio.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="play" aria-label="Play"><span></span></button>
+        </div>
         <div class="controls">
           <div><span class="seg-label">Audio:</span>
             <div class="seg" role="group" aria-label="Audio source" data-target="v-hero">
@@ -46,12 +50,15 @@
             </div>
           </div>
         </div>
-        <p class="caption">Beethoven, Moonlight Sonata, first movement, bars 1–4</p>
+        <p class="caption">Beethoven, Moonlight Sonata, first movement, bars 1–4 · <a href="#score">fingered score of this clip ↓</a></p>
       </div>
       <div class="slide">
-        <video aria-label="Liszt, Hungarian Rhapsody No. 2" id="v-rhapsody" muted playsinline controls preload="metadata" poster="assets/video/rhapsody_poster.jpg">
-          <source src="assets/video/rhapsody_predaudio.mp4" type="video/mp4">
-        </video>
+        <div class="player">
+          <video aria-label="Liszt, Hungarian Rhapsody No. 2" id="v-rhapsody" muted playsinline controls preload="metadata" poster="assets/video/rhapsody_poster.jpg">
+            <source src="assets/video/rhapsody_predaudio.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="play" aria-label="Play"><span></span></button>
+        </div>
         <div class="controls">
           <div><span class="seg-label">Audio:</span>
             <div class="seg" role="group" aria-label="Audio source" data-target="v-rhapsody">
@@ -64,9 +71,12 @@
         <p class="caption">Liszt, Hungarian Rhapsody No. 2</p>
       </div>
       <div class="slide">
-        <video aria-label="Schumann, Träumerei" id="v-traumerei" muted playsinline controls preload="metadata" poster="assets/video/traumerei_poster.jpg">
-          <source src="assets/video/traumerei_predaudio.mp4" type="video/mp4">
-        </video>
+        <div class="player">
+          <video aria-label="Schumann, Träumerei" id="v-traumerei" muted playsinline controls preload="metadata" poster="assets/video/traumerei_poster.jpg">
+            <source src="assets/video/traumerei_predaudio.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="play" aria-label="Play"><span></span></button>
+        </div>
         <div class="controls">
           <div><span class="seg-label">Audio:</span>
             <div class="seg" role="group" aria-label="Audio source" data-target="v-traumerei">
@@ -98,7 +108,7 @@
   <section class="abstract" id="abstract">
     <div class="wrap">
       <h2>Abstract</h2>
-      <p>We present <strong>PianoVid-R</strong>, a dataset of overhead piano videos paired with MIDI recorded directly from the instrument, and <strong>PianoLite</strong>, a key-aligned model for visual piano transcription and fingering recognition. PianoVid-R contains 39.6 hours of video from 80 pianists, with 815k notes and finger labels for 98% of notes. PianoLite maintains one feature vector per piano key, exchanging information across keys and over time to jointly predict notes and fingers from video alone. We demonstrate transcription on held-out pianists, transfer to a different piano without retraining, and automatic export of predicted notes and fingers to MusicXML scores.</p>
+      <p>Video recordings of piano playing make it possible to infer both which notes are sounding and which fingers are playing them. We present <strong>PianoVid-R</strong>, a dataset of video recordings from 80 pianists, paired with synchronized MIDI recorded from the instrument and fingering labels derived from the video, and <strong>PianoLite</strong>, a model that jointly predicts the notes played and the corresponding fingers from visual information alone. PianoLite preserves key-level features throughout the network, exchanging information across keys and over time, so that the same features serve both predictions. We demonstrate transcription on held-out pianists, transfer to a different piano without retraining, and automatic export of predicted notes and fingers to MusicXML scores.</p>
     </div>
   </section>
 
@@ -117,9 +127,12 @@
     <h2>Generalization to a New Piano</h2>
     <p class="sub">PianoVAM was recorded on a different piano, with a different camera, in a different room. The model trained on PianoVid-R is applied to it as is.</p>
     <div class="stage">
-        <video aria-label="Generalization to PianoVAM demo" id="v-transfer" muted playsinline controls preload="metadata" poster="assets/video/vamfingers_poster.jpg">
-          <source src="assets/video/vamfingers_predaudio.mp4" type="video/mp4">
-        </video>
+        <div class="player">
+          <video aria-label="Generalization to PianoVAM demo" id="v-transfer" muted playsinline controls preload="metadata" poster="assets/video/vamfingers_poster.jpg">
+            <source src="assets/video/vamfingers_predaudio.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="play" aria-label="Play"><span></span></button>
+        </div>
         <div class="controls">
           <div><span class="seg-label">Audio:</span>
             <div class="seg" role="group" aria-label="Audio source" data-target="v-transfer">
@@ -134,203 +147,10 @@
 
   <section class="wrap" id="dataset">
     <h2>PianoVid-R Dataset</h2>
-    <p class="sub">39.6 hours of overhead video from 80 pianists, paired with 815k notes recorded as MIDI directly from a Yamaha Disklavier: onsets, key releases, velocities and pedal, aligned to the video within one frame. Finger labels for 98% of the notes come from 3D hand reconstruction matched to the keys at each onset. Training, validation and test sets share no pianist. The playing ranges from slow chorales to over 15 notes per second; the test set is the densest, averaging 9.2 notes per second. Below, test-set clips grouped by speed, with the model's notes and fingers.</p>
-    <div class="stage carousel" aria-label="Test clips by speed">
-      <button type="button" class="arrow prev" aria-label="Previous group">‹</button>
-      <button type="button" class="arrow next" aria-label="Next group">›</button>
-      <div class="slide active">
-        <p class="slide-title">Slow</p>
-        <p class="slide-sub">under 3 notes per second · 6% of the test set</p>
-        <div class="clip">
-        <video aria-label="Slow playing, clip 1" id="v-g-slow-1" muted playsinline controls preload="metadata" poster="assets/video/g_slow_1_poster.jpg">
-          <source src="assets/video/g_slow_1_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-slow-1">
-            <button type="button" data-src="assets/video/g_slow_1_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_slow_1_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_slow_1_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Slow playing, clip 2" id="v-g-slow-2" muted playsinline controls preload="metadata" poster="assets/video/g_slow_2_poster.jpg">
-          <source src="assets/video/g_slow_2_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-slow-2">
-            <button type="button" data-src="assets/video/g_slow_2_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_slow_2_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_slow_2_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Slow playing, clip 3" id="v-g-slow-3" muted playsinline controls preload="metadata" poster="assets/video/g_slow_3_poster.jpg">
-          <source src="assets/video/g_slow_3_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-slow-3">
-            <button type="button" data-src="assets/video/g_slow_3_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_slow_3_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_slow_3_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-      </div>
-      <div class="slide">
-        <p class="slide-title">Moderate</p>
-        <p class="slide-sub">3 to 6 notes per second · 21% of the test set</p>
-        <div class="clip">
-        <video aria-label="Moderate playing, clip 1" id="v-g-moderate-1" muted playsinline controls preload="metadata" poster="assets/video/g_moderate_1_poster.jpg">
-          <source src="assets/video/g_moderate_1_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-moderate-1">
-            <button type="button" data-src="assets/video/g_moderate_1_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_moderate_1_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_moderate_1_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Moderate playing, clip 2" id="v-g-moderate-2" muted playsinline controls preload="metadata" poster="assets/video/g_moderate_2_poster.jpg">
-          <source src="assets/video/g_moderate_2_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-moderate-2">
-            <button type="button" data-src="assets/video/g_moderate_2_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_moderate_2_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_moderate_2_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Moderate playing, clip 3" id="v-g-moderate-3" muted playsinline controls preload="metadata" poster="assets/video/g_moderate_3_poster.jpg">
-          <source src="assets/video/g_moderate_3_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-moderate-3">
-            <button type="button" data-src="assets/video/g_moderate_3_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_moderate_3_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_moderate_3_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-      </div>
-      <div class="slide">
-        <p class="slide-title">Fast</p>
-        <p class="slide-sub">6 to 10 notes per second · 33% of the test set</p>
-        <div class="clip">
-        <video aria-label="Fast playing, clip 1" id="v-g-fast-1" muted playsinline controls preload="metadata" poster="assets/video/g_fast_1_poster.jpg">
-          <source src="assets/video/g_fast_1_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-fast-1">
-            <button type="button" data-src="assets/video/g_fast_1_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_fast_1_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_fast_1_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Fast playing, clip 2" id="v-g-fast-2" muted playsinline controls preload="metadata" poster="assets/video/g_fast_2_poster.jpg">
-          <source src="assets/video/g_fast_2_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-fast-2">
-            <button type="button" data-src="assets/video/g_fast_2_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_fast_2_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_fast_2_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Fast playing, clip 3" id="v-g-fast-3" muted playsinline controls preload="metadata" poster="assets/video/g_fast_3_poster.jpg">
-          <source src="assets/video/g_fast_3_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-fast-3">
-            <button type="button" data-src="assets/video/g_fast_3_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_fast_3_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_fast_3_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-      </div>
-      <div class="slide">
-        <p class="slide-title">Very fast</p>
-        <p class="slide-sub">more than 10 notes per second · 40% of the test set</p>
-        <div class="clip">
-        <video aria-label="Very fast playing, clip 1" id="v-g-very_fast-1" muted playsinline controls preload="metadata" poster="assets/video/g_very_fast_1_poster.jpg">
-          <source src="assets/video/g_very_fast_1_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-very_fast-1">
-            <button type="button" data-src="assets/video/g_very_fast_1_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_very_fast_1_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_very_fast_1_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Very fast playing, clip 2" id="v-g-very_fast-2" muted playsinline controls preload="metadata" poster="assets/video/g_very_fast_2_poster.jpg">
-          <source src="assets/video/g_very_fast_2_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-very_fast-2">
-            <button type="button" data-src="assets/video/g_very_fast_2_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_very_fast_2_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_very_fast_2_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="clip">
-        <video aria-label="Very fast playing, clip 3" id="v-g-very_fast-3" muted playsinline controls preload="metadata" poster="assets/video/g_very_fast_3_poster.jpg">
-          <source src="assets/video/g_very_fast_3_predaudio.mp4" type="video/mp4">
-        </video>
-        <div class="controls">
-          <div><span class="seg-label">Audio:</span>
-            <div class="seg" role="group" aria-label="Audio source" data-target="v-g-very_fast-3">
-            <button type="button" data-src="assets/video/g_very_fast_3_predaudio.mp4" aria-pressed="true">Predicted notes</button>
-            <button type="button" data-src="assets/video/g_very_fast_3_refaudio.mp4" aria-pressed="false">Recorded MIDI</button>
-            <button type="button" data-src="assets/video/g_very_fast_3_refpedalaudio.mp4" aria-pressed="false">Recorded MIDI + pedal</button>
-            </div>
-          </div>
-        </div>
-        </div>
-      </div>
-      <div class="dots">
-        <button type="button" aria-pressed="true"><span>Slow</span></button>
-        <button type="button" aria-pressed="false"><span>Moderate</span></button>
-        <button type="button" aria-pressed="false"><span>Fast</span></button>
-        <button type="button" aria-pressed="false"><span>Very fast</span></button>
-      </div>
-    </div>
-    <div class="prose">
-      <p>The dataset is available on <a href="https://huggingface.co/datasets/Timbermorph/PianoVid-R">Hugging Face</a>: video chunks, note events, finger labels and the split table.</p>
+    <p class="sub">39.6 hours of video recordings from 80 pianists, paired with 815k notes recorded as MIDI directly from a Yamaha Disklavier and with fingering labels for 98% of the notes, derived from the video. Training, validation and test sets share no pianist. The playing ranges from slow chorales to over 15 notes per second.</p>
+    <div class="buttons" aria-label="Dataset links">
+      <a class="btn" href="gallery.html">Gallery: test clips from slow to very fast</a>
+      <a class="btn" href="https://huggingface.co/datasets/Timbermorph/PianoVid-R">Download on Hugging Face</a>
     </div>
   </section>
 
@@ -366,7 +186,7 @@
         <h4>PianoLite · PianoVid-R</h4>
         <p style="margin:0">Technical University of Munich · MCML · University of Tübingen<br>
         Contact: jianzhe.liu@tum.de<br>
-        <a href="https://github.com/Timbermorph/PianoLite">Code and model weights</a> · <a href="https://huggingface.co/datasets/Timbermorph/PianoVid-R">PianoVid-R on Hugging Face</a></p>
+        <a href="https://github.com/Timbermorph/PianoLite">Code and model weights</a> · <a href="https://huggingface.co/datasets/Timbermorph/PianoVid-R">PianoVid-R on Hugging Face</a> · <a href="gallery.html">Gallery</a></p>
       </div>
     </div>
   </footer>

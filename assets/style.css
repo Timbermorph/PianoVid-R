@@ -39,6 +39,11 @@
   .slide-title { margin:0 0 4px; text-align:center; font-size:1.15rem; font-weight:600; }
   .slide-sub { margin:0 0 14px; text-align:center; color:var(--muted); font-size:.95rem; }
   .clip + .clip { margin-top:30px; }
+  .player { position:relative; }
+  .player .play { position:absolute; left:50%; top:50%; width:76px; height:76px; margin:-38px 0 0 -38px; border-radius:50%; border:0; background:rgba(30,30,30,.72); cursor:pointer; padding:0; }
+  .player .play:hover { background:rgba(30,30,30,.88); }
+  .player .play span { display:block; width:0; height:0; margin:0 auto; border-style:solid; border-width:15px 0 15px 26px; border-color:transparent transparent transparent #fff; transform:translateX(4px); }
+  .player.playing .play { display:none; }
   .caption { margin:10px 0 0; text-align:center; font-size:.95rem; color:var(--muted); line-height:1.5; }
   .stage video, .stage img { display:block; width:100%; height:auto; background:#fff; border-radius:3px; }
   .teaser-caption { max-width:820px; margin:22px auto 0; text-align:center; font-size:1.2rem; line-height:1.5; }

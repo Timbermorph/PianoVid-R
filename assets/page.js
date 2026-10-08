@@ -17,7 +17,7 @@ document.querySelectorAll(".seg").forEach(function (group) {
     });
   });
 });
-// carousels: one slide visible, arrows and named tabs, videos pause when their slide is left
+// carousels: one slide visible, named tabs, videos pause when their slide is left
 document.querySelectorAll(".carousel").forEach(function (c) {
   var slides = c.querySelectorAll(".slide"), dots = c.querySelectorAll(".tabs button"), i = 0;
   function show(k) {
@@ -26,8 +26,6 @@ document.querySelectorAll(".carousel").forEach(function (c) {
     slides.forEach(function (s, j) { s.classList.toggle("active", j === i); });
     dots.forEach(function (d, j) { d.setAttribute("aria-pressed", j === i ? "true" : "false"); });
   }
-  c.querySelector(".arrow.prev").addEventListener("click", function () { show(i - 1); });
-  c.querySelector(".arrow.next").addEventListener("click", function () { show(i + 1); });
   dots.forEach(function (d, j) { d.addEventListener("click", function () { show(j); }); });
 });
 // centre play button: shown while a video is paused, hidden while it plays

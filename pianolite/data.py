@@ -116,10 +116,12 @@ class PianoDataset(Dataset):
 
     @staticmethod
     def finger_tag(chunk_path: Any) -> str:
-        """`videos_r/a/b/chunk_N.mp4` -> `a__b__chunk_N`, the name of its fingering file."""
+        """`videos/a/b/chunk_N.mp4` -> `a__b__chunk_N`, the name of its fingering file."""
         value = str(chunk_path).lstrip("./")
-        if value.startswith("videos_r/"):
-            value = value[len("videos_r/"):]
+        for prefix in ("videos/", "videos_r/"):
+            if value.startswith(prefix):
+                value = value[len(prefix):]
+                break
         return str(Path(value).with_suffix("")).replace("/", "__")
 
     def _seed(self, idx: int) -> int:

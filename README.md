@@ -53,9 +53,25 @@ dataset/pianovid_r/
 ```
 
 Download it from [Hugging Face](https://huggingface.co/datasets/Timbermorph/PianoVid-R) into
-`dataset/pianovid_r/`. PianoVAM and R3s, used for the transfer experiments, are prepared
-from their own releases with the scripts in `tools/data/` (see
-[`dataset/README.md`](dataset/README.md)).
+`dataset/pianovid_r/`. The other two datasets of the paper are prepared from their own
+releases: for [PianoVAM](https://huggingface.co/datasets/PianoVAM/PianoVAM_v1) (transfer
+and few-shot adaptation)
+
+```bash
+python tools/data/preprocess_pianovam.py --source-root <PianoVAM_v1> --output-root dataset/pianovam
+python tools/data/add_pianovam_offset_velocity.py --root dataset/pianovam
+python tools/data/make_fewshot_csv.py --root dataset/pianovam
+```
+
+and for the R3s test set released with [V2N](https://github.com/yonghyunk1m/V2N)
+(zero-shot transfer)
+
+```bash
+python tools/data/preprocess_r3s.py --hdf5 <R3s_test>/r3.hdf5 --labels <r3s>/TSV_original --dataset r3s --output-root dataset/r3s
+```
+
+Each prepared dataset has the same layout as PianoVid-R; point `dataset.data_root` in the
+config to its directory.
 
 ## Installation
 
@@ -72,15 +88,18 @@ root.
 Download the files from the [release](https://github.com/Timbermorph/PianoLite/releases/tag/v1.0)
 into `checkpoints/`.
 
-| File | Predicts | Trained on |
-|---|---|---|
-| `pianolite_joint_pianovid_r.pth` | notes and fingers | PianoVid-R |
-| `pianolite_transcription_pianovid_r.pth` | notes | PianoVid-R |
-| `pianolite_transcription_pianovam.pth` | notes | PianoVAM |
-| `pianolite_fewshot_pianovam_k{1,3,10,30}.pth` | notes | PianoVid-R, then 1 / 3 / 10 / 30 PianoVAM recordings |
+| File | Predicts | Trained on | Config | Thresholds |
+|---|---|---|---|---|
+| `pianolite_joint_pianovid_r.pth` | notes and fingers | PianoVid-R | `pianovid_r/pianolite_joint.yml` | 0.70 / 0.70 |
+| `pianolite_transcription_pianovid_r.pth` | notes | PianoVid-R | `pianovid_r/pianolite_transcription.yml` | 0.70 / 0.70 |
+| `pianolite_transcription_pianovam.pth` | notes | PianoVAM | `pianovam/pianolite_transcription.yml` | 0.65 / 0.70 |
+| `pianolite_fewshot_pianovam_k{1,3,10,30}.pth` | notes | PianoVid-R, then 1 / 3 / 10 / 30 PianoVAM recordings | `fewshot/pianovam_k{1,3,10,30}.yml` | 0.70 / 0.70 (k1: 0.65 / 0.70) |
 
-The first one is the model for new videos. The decoding thresholds of each checkpoint are
-listed in [`checkpoints/README.md`](checkpoints/README.md).
+The first one is the model for new videos. The thresholds are the onset and note-termination
+thresholds selected on the validation split of each checkpoint's training data; pass them to
+`predict.py`, and to `pianolite.evaluate --skip-val` for transfer. The few-shot files are
+taken after 10k fine-tuning updates; the release also holds `_3k` versions after 3k updates
+(all 0.70 / 0.70).
 
 ## Transcribe a video
 

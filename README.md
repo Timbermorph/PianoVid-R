@@ -7,7 +7,7 @@ Technical University of Munich · MCML · University of Tübingen, Tübingen AI 
 
 ![PianoLite](assets/overview.png)
 
-PianoLite reads a silent overhead video of a piano performance and writes down which notes
+PianoLite reads a silent video of a piano performance and writes down which notes
 are played and which finger plays each of them. Each video frame is cut into one strip per
 piano key, and the network keeps one feature vector per key from the first layer to the
 last: neighboring keys exchange information within a frame, and each key is tracked over
@@ -22,7 +22,7 @@ video from a new piano are enough to adapt it.
 
 ## PianoVid-R
 
-Each recording pairs overhead video with the MIDI recorded by the Disklavier, so onsets, key
+Each recording pairs the video with the MIDI recorded by the Disklavier, so onsets, key
 releases and velocities come from the instrument rather than from audio transcription. Video
 and MIDI are aligned to within one frame for almost every recording. Fingering labels are
 derived from the video by reconstructing the hands in 3D and matching fingertips to the
@@ -85,7 +85,7 @@ taken after 10k fine-tuning updates; the release also holds `_3k` versions after
 
 ## Transcribe a video
 
-The input is an overhead video rectified to the 800 x 144 keyboard view. To rectify your
+The input is a video rectified to the 800 x 144 keyboard view. To rectify your
 own recording, copy `tools/rectification/template.json`, fill in the video size and the
 four corners of the keyboard, and run:
 

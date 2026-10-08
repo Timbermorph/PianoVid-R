@@ -22,8 +22,13 @@
     <div class="stage carousel" aria-label="Test clips by speed">
       <button type="button" class="arrow prev" aria-label="Previous group">‹</button>
       <button type="button" class="arrow next" aria-label="Next group">›</button>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-pressed="true">Slow</button>
+        <button type="button" role="tab" aria-pressed="false">Moderate</button>
+        <button type="button" role="tab" aria-pressed="false">Fast</button>
+        <button type="button" role="tab" aria-pressed="false">Very fast</button>
+      </div>
       <div class="slide active">
-        <p class="slide-title">Slow</p>
         <p class="slide-sub">under 3 notes per second · 6% of the test set</p>
         <div class="clip">
         <div class="player">
@@ -78,7 +83,6 @@
         </div>
       </div>
       <div class="slide">
-        <p class="slide-title">Moderate</p>
         <p class="slide-sub">3 to 6 notes per second · 21% of the test set</p>
         <div class="clip">
         <div class="player">
@@ -133,7 +137,6 @@
         </div>
       </div>
       <div class="slide">
-        <p class="slide-title">Fast</p>
         <p class="slide-sub">6 to 10 notes per second · 33% of the test set</p>
         <div class="clip">
         <div class="player">
@@ -188,7 +191,6 @@
         </div>
       </div>
       <div class="slide">
-        <p class="slide-title">Very fast</p>
         <p class="slide-sub">more than 10 notes per second · 40% of the test set</p>
         <div class="clip">
         <div class="player">
@@ -241,12 +243,6 @@
           </div>
         </div>
         </div>
-      </div>
-      <div class="dots">
-        <button type="button" aria-pressed="true"><span>Slow</span></button>
-        <button type="button" aria-pressed="false"><span>Moderate</span></button>
-        <button type="button" aria-pressed="false"><span>Fast</span></button>
-        <button type="button" aria-pressed="false"><span>Very fast</span></button>
       </div>
       <div class="key" style="margin-top:14px">
         <span><i style="background:var(--left)"></i>left-hand finger</span>

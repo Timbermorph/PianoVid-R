@@ -17,9 +17,9 @@ document.querySelectorAll(".seg").forEach(function (group) {
     });
   });
 });
-// carousels: one slide visible, arrows and dots, videos pause when their slide is left
+// carousels: one slide visible, arrows and named tabs, videos pause when their slide is left
 document.querySelectorAll(".carousel").forEach(function (c) {
-  var slides = c.querySelectorAll(".slide"), dots = c.querySelectorAll(".dots button"), i = 0;
+  var slides = c.querySelectorAll(".slide"), dots = c.querySelectorAll(".tabs button"), i = 0;
   function show(k) {
     slides[i].querySelectorAll("video").forEach(function (v) { v.pause(); });
     i = (k + slides.length) % slides.length;

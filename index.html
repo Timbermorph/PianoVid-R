@@ -33,6 +33,11 @@
     <div class="stage carousel" aria-label="Demo clips">
       <button type="button" class="arrow prev" aria-label="Previous clip">‹</button>
       <button type="button" class="arrow next" aria-label="Next clip">›</button>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-pressed="true">Moonlight Sonata</button>
+        <button type="button" role="tab" aria-pressed="false">Hungarian Rhapsody No. 2</button>
+        <button type="button" role="tab" aria-pressed="false">Träumerei</button>
+      </div>
       <div class="slide active">
         <div class="player">
           <video aria-label="Beethoven, Moonlight Sonata, first movement, bars 1–4" id="v-hero" muted playsinline controls preload="metadata" poster="assets/video/hero_poster.jpg">
@@ -86,11 +91,6 @@
           </div>
         </div>
         <p class="caption">Schumann, Träumerei</p>
-      </div>
-      <div class="dots">
-        <button type="button" aria-pressed="true"><span>Beethoven, Moonlight Sonata, first movement, bars 1–4</span></button>
-        <button type="button" aria-pressed="false"><span>Liszt, Hungarian Rhapsody No. 2</span></button>
-        <button type="button" aria-pressed="false"><span>Schumann, Träumerei</span></button>
       </div>
       <div class="key" style="margin-top:14px">
         <span><i style="background:var(--left)"></i>left-hand finger</span>

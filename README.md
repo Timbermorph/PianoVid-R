@@ -49,7 +49,7 @@ dataset/pianovid_r/
   videos/<recording>/chunk_<i>.mp4
   annotations/<recording>/chunk_<i>.npz   onset / key hold / offset / velocity rolls, [frames, 88]
   events/<recording>.tsv               onset, key release, note, velocity in seconds
-  finger_labels/<tag>.npz              finger per onset: 1-5 left hand, 6-10 right hand
+  finger_labels/<recording>/chunk_<i>.npz   finger per onset: 1-5 left hand, 6-10 right hand
 ```
 
 Download it from [Hugging Face](https://huggingface.co/datasets/Timbermorph/PianoVid-R) into

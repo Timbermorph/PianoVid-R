@@ -14,7 +14,7 @@ per chunk and one note list per recording.
   videos/<recording>/chunk_<i>.mp4
   annotations/<recording>/chunk_<i>.npz
   events/<recording>.tsv
-  finger_labels/<tag>.npz              PianoVid-R only
+  finger_labels/<recording>/chunk_<i>.npz   PianoVid-R only
 ```
 
 `dataset.csv` columns: `split` (train / val / test), `chunk_path`, `annotation_path`,

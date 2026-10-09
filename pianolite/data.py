@@ -42,6 +42,24 @@ def triangular_target(event_roll: np.ndarray, shoulder: float = 0.5) -> np.ndarr
     return np.maximum(hit, shoulder * neighbour)
 
 
+def finger_label_path(finger_dir: Path, chunk_path: Any) -> Path:
+    """Fingering file of a chunk.
+
+    Released layout: `finger_labels/<recording>/chunk_N.npz`, mirroring `videos/`.
+    Flat layout (`<recording with / replaced by __>__chunk_N.npz`) is used as a fallback.
+    """
+    value = str(chunk_path).lstrip("./")
+    for prefix in ("videos/", "videos_r/"):
+        if value.startswith(prefix):
+            value = value[len(prefix):]
+            break
+    rel = Path(value).with_suffix(".npz")
+    nested = Path(finger_dir) / rel
+    if nested.exists():
+        return nested
+    return Path(finger_dir) / (str(rel.with_suffix("")).replace("/", "__") + ".npz")
+
+
 class PianoDataset(Dataset):
     def __init__(
         self,
@@ -96,10 +114,10 @@ class PianoDataset(Dataset):
         if self.finger_label_dir is not None:
             if not self.finger_label_dir.is_dir():
                 raise FileNotFoundError(f"finger_label_dir does not exist: {self.finger_label_dir}")
-            available = {p.stem for p in self.finger_label_dir.glob("*.npz")}
-            expected = {self.finger_tag(p) for p in self.dataset["chunk_path"].tolist()}
-            print(f"[PianoDataset] fingering labels [{split}]: {len(expected & available)}/{len(expected)} chunks")
-            if split == "train" and not expected & available:
+            chunk_paths = self.dataset["chunk_path"].tolist()
+            found = sum(finger_label_path(self.finger_label_dir, p).exists() for p in chunk_paths)
+            print(f"[PianoDataset] fingering labels [{split}]: {found}/{len(chunk_paths)} chunks")
+            if split == "train" and not found:
                 raise RuntimeError("no training chunks match finger_label_dir")
 
         self.base_seed = int(seed)
@@ -113,16 +131,6 @@ class PianoDataset(Dataset):
 
     def __len__(self):
         return len(self.dataset)
-
-    @staticmethod
-    def finger_tag(chunk_path: Any) -> str:
-        """`videos/a/b/chunk_N.mp4` -> `a__b__chunk_N`, the name of its fingering file."""
-        value = str(chunk_path).lstrip("./")
-        for prefix in ("videos/", "videos_r/"):
-            if value.startswith(prefix):
-                value = value[len(prefix):]
-                break
-        return str(Path(value).with_suffix("")).replace("/", "__")
 
     def _seed(self, idx: int) -> int:
         return self.base_seed + (self.current_epoch * 1000003 if self.split == "train" else 0) + idx
@@ -147,7 +155,7 @@ class PianoDataset(Dataset):
 
         finger_roll = finger_in = None
         if self.finger_label_dir is not None and self.split == "train":
-            path = self.finger_label_dir / (self.finger_tag(row["chunk_path"]) + ".npz")
+            path = finger_label_path(self.finger_label_dir, row["chunk_path"])
             if path.exists():
                 with np.load(path) as z:
                     finger_roll = z["finger_roll"].astype(np.uint8)

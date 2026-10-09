@@ -26,17 +26,11 @@ import numpy as np
 import pandas as pd
 import torch
 
+from .data import finger_label_path
 from .decode import MIDI_OFFSET, decode_notes
 from .evaluate import (_match_notes_per_key, contiguous_runs, load_checkpoint, load_reference_notes,
                        predict_recordings, prf, reference_in_span)
 from .model import build_model
-
-
-def finger_tag(chunk_path: str) -> str:
-    p = str(chunk_path)
-    if p.startswith("videos_r/"):
-        p = p[len("videos_r/"):]
-    return str(Path(p).with_suffix("")).replace("/", "__")
 
 
 class RecordingFingerRolls:
@@ -57,7 +51,7 @@ class RecordingFingerRolls:
         n = int((chunks["start_frame"] + chunks["num_frames"]).max())
         roll = np.full((n, 88), 255, dtype=np.uint8)
         for _, row in chunks.iterrows():
-            path = self.finger_dir / f"{finger_tag(row['chunk_path'])}.npz"
+            path = finger_label_path(self.finger_dir, row["chunk_path"])
             if not path.exists():
                 continue
             with np.load(path) as z:

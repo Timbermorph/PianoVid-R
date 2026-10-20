@@ -11,8 +11,9 @@ python3 -m http.server 8000
 ```
 
 Open `http://localhost:8000`, or open `index.html` directly from the folder: the clip
-notes ship in `assets/clips-data.js`, so no server is needed. There is no build step, no third-party JavaScript,
-no external font and no analytics; institution logos are local files.
+notes ship in `assets/clips-data.js`, so no server is needed. There is no build step, no third-party JavaScript and no analytics. The only
+external request is the IBM Plex Sans font from Google Fonts (the system font is
+used when offline); institution logos are local files.
 
 ## What the page does
 
@@ -27,11 +28,11 @@ no external font and no analytics; institution logos are local files.
   80.9 % finger accuracy), each counted up on scroll and backed by the comparison
   it comes from (pianists per dataset, onset F1 per model, finger/hand accuracy).
 - **Method.** A three-step animated schematic; selecting a step pauses the sequence.
-  The key-alignment frame shows two octaves of the Moonlight clip at 2.6 s with
-  strips drawn on the measured key boxes (`assets/hero.json` geometry) and the
-  keys pressed at that moment highlighted, down to their tokens and the two heads.
-- **Dataset.** Totals, and three training-set performances with recorded notes
-  and video-derived finger labels.
+  The key-alignment frame shows two octaves of the Moonlight clip at 2.6 s cut
+  into one full-height column per key (measured key boxes from `assets/hero.json`),
+  black and white alike, with one token drawn under each column (25 keys, 25 tokens).
+- **Dataset.** Totals, one bold sentence on why there are three clips, and three
+  training excerpts (Easy / Medium / Fast) with recorded notes and finger labels.
 - **Results.** Two figures with one control each: every model on every metric
   of the main table (metric toggles), and the unseen-piano experiment with a
   slider over the amount of adaptation data (zero-shot, 5 min, 5.7 h) and a

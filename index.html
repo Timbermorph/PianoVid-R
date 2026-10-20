@@ -25,6 +25,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>PianoLite and PianoVid-R</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition","author":[{"@type":"Person","name":"Jianzhe Liu"},{"@type":"Person","name":"Danqing Chen"},{"@type":"Person","name":"Inken Grüner"},{"@type":"Person","name":"A. Sophia Koepke"}],"datePublished":"2026","url":"https://timbermorph.github.io/PianoLite/"}</script>
   <script src="assets/clips-data.js" defer></script>
@@ -83,7 +86,7 @@
 
     <section id="method" class="method-section section-pad">
       <div class="shell">
-        <div class="section-heading rv"><div><p class="eyebrow">01 / Method</p><h2>Keep every key<br>in the picture.</h2></div><p>A key press and the finger behind it share the same visual evidence. PianoLite keeps that evidence aligned with each key.</p></div>
+        <div class="section-heading rv"><div><h2><span class="num">01</span>Method</h2></div><p>A key press and the finger behind it share the same visual evidence. PianoLite keeps that evidence aligned with each key.</p></div>
         <div class="method-explorer">
           <div class="method-steps" role="group" aria-label="Explore the model">
             <button class="method-step active" data-step="0" aria-pressed="true"><span>01</span><div><h3>Align with the keys</h3><p>One token per key.</p></div></button>
@@ -95,11 +98,11 @@
             <div class="token-scene" aria-hidden="true">
               <div class="frame-stack"><img src="assets/method.jpg" alt=""><div class="key-strips"></div></div>
               <div class="flow-connector"><i></i><i></i><i></i></div>
-              <div class="token-grid"></div>
+              <div class="token-grid"></div><div class="token-count"></div>
               <div class="flow-connector second"><i></i><i></i><i></i></div>
               <div class="output-heads"><div><span>Note</span><strong id="method-note">C♯4</strong><small>onset · hold · offset · velocity</small></div><div><span>Finger</span><strong id="method-finger">R · 3</strong><small>hand · finger</small></div></div>
             </div>
-            <p id="method-description">Each rectified frame is cut into strips aligned with the piano keys. Every strip becomes one token.</p>
+            <p id="method-description">Each rectified frame is cut into one column per key, black and white alike. Every column becomes one token.</p>
           </div>
         </div>
         <details class="paper-figure"><summary>Full architecture figure <span aria-hidden="true">+</span></summary><div class="figure-scroll"><img src="assets/overview.png" alt="PianoLite architecture: key alignment, interleaved cross-key and temporal blocks, and parallel note and fingering heads." loading="lazy"></div></details>
@@ -107,14 +110,14 @@
     </section>
 
     <section id="dataset" class="shell section-pad">
-      <div class="section-heading rv"><div><p class="eyebrow">02 / PianoVid-R</p><h2>Eighty pianists.<br>One instrument.</h2></div><p>Pianists from beginner to advanced, paired with MIDI recorded by the piano and finger labels derived from the video.</p></div>
+      <div class="section-heading rv"><div><h2><span class="num">02</span>The PianoVid-R dataset</h2></div><p>Pianists from beginner to advanced, paired with MIDI recorded by the piano and finger labels derived from the video.</p></div>
       <div class="dataset-numbers rv"><div><strong>80</strong><span>pianists</span></div><div><strong>39.6<span> h</span></strong><span>of performance</span></div><div><strong>815<span>k</span></strong><span>note onsets</span></div><a href="https://huggingface.co/datasets/Timbermorph/PianoVid-R" target="_blank" rel="noopener">PianoVid-R on Hugging Face <span aria-hidden="true">↗</span></a></div>
-      <div class="dataset-explore"><div class="studio compact" id="dataset-studio" data-clips="train_1,train_2,train_4" data-training="true"></div><p class="demo-footnote">Three training excerpts at a slow, moderate and fast pace. The dataset spans this whole range of difficulty; the boxes show its finger labels, the roll its recorded notes.</p></div>
+      <div class="dataset-explore"><p class="lead">Three training clips, from easy to fast: PianoVid-R covers the whole range of difficulty, with the recorded notes and finger labels for every one of them.</p><div class="studio compact" id="dataset-studio" data-clips="train_1,train_2,train_4" data-training="true"></div></div>
     </section>
 
     <section id="results" class="results-section section-pad">
       <div class="shell">
-        <div class="section-heading rv"><div><p class="eyebrow">03 / Results</p><h2>Measured against<br>the recorded MIDI.</h2></div><p>All numbers are from the paper. Pick a metric, or the amount of adaptation data.</p></div>
+        <div class="section-heading rv"><div><h2><span class="num">03</span>Results</h2></div><p>All numbers are from the paper. Pick a metric, or the amount of adaptation data.</p></div>
 
         <div class="fig-row rv" id="compare">
           <div><h3>Against prior visual transcription</h3><p class="fig-text" id="cmp-text"></p></div>
@@ -139,14 +142,14 @@
     </section>
 
     <section id="score" class="shell section-pad">
-      <div class="section-heading rv"><div><p class="eyebrow">04 / Score</p><h2>From performance<br>to notation.</h2></div><div><p>The Moonlight Sonata excerpt from the demo, exported with predicted notes and fingers, next to the printed edition.</p><div class="download-links"><a href="assets/hero_score.musicxml" download>MusicXML <span aria-hidden="true">↓</span></a><a href="assets/hero_score.mid" download>MIDI <span aria-hidden="true">↓</span></a></div></div></div>
+      <div class="section-heading rv"><div><h2><span class="num">04</span>Score</h2></div><div><p>The Moonlight Sonata excerpt from the demo, exported with predicted notes and fingers, next to the printed edition.</p><div class="download-links"><a href="assets/hero_score.musicxml" download>MusicXML <span aria-hidden="true">↓</span></a><a href="assets/hero_score.mid" download>MIDI <span aria-hidden="true">↓</span></a></div></div></div>
       <div class="score-card rv"><div class="score-head"><h3>Automatic transcription</h3><span>Predicted notes and fingering. Red marks disagree with the finger labels.</span></div><div class="score-scroll" tabindex="0" role="region" aria-label="Automatically generated score; scroll horizontally"><img src="assets/hero_score.svg" loading="lazy" alt="Automatically generated Moonlight Sonata score with predicted fingering numbers."></div></div>
       <div class="score-card rv"><div class="score-head"><h3>Printed edition</h3><span>Beethoven, Sonata No. 14, Op. 27 No. 2, bars 1–6. Engraving by Stewart Holmes, <a href="https://www.mutopiaproject.org/">Mutopia Project</a>, <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>.</span></div><div class="score-scroll" tabindex="0" role="region" aria-label="Printed Moonlight Sonata score; scroll horizontally"><img src="assets/moonlight_printed_bars1-6.png" alt="Printed Moonlight Sonata, first movement, bars 1–6." loading="lazy"></div></div>
     </section>
 
     <section id="bibtex" class="shell cite-section">
       <div class="cite-grid">
-        <div class="rv"><p class="eyebrow">Cite</p><h2>BibTeX</h2><p>The preprint link is added as soon as the paper is public.</p>
+        <div class="rv"><h2>BibTeX</h2><p>The preprint link is added as soon as the paper is public.</p>
           <div class="logos" aria-label="Affiliations"><a href="https://www.tum.de/en" target="_blank" rel="noopener"><img src="assets/logos/tum.svg" alt="Technical University of Munich"></a><a href="https://mcml.ai" target="_blank" rel="noopener"><img src="assets/logos/mcml.png" alt="Munich Center for Machine Learning"></a><a href="https://uni-tuebingen.de/en/" target="_blank" rel="noopener"><img src="assets/logos/tuebingen.png" alt="University of Tübingen"></a><a href="https://tuebingen.ai" target="_blank" rel="noopener"><img src="assets/logos/tueai.svg" alt="Tübingen AI Center"></a></div>
           <p class="logos-note">Contact: jianzhe.liu@tum.de</p></div>
         <div class="code-box rv d1"><button class="copy" id="bib-copy" type="button" aria-label="Copy the BibTeX entry"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13H7"/></svg><span>Copy</span></button><pre id="bib">@article{liu2026pianolite,

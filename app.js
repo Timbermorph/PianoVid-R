@@ -7,9 +7,9 @@ const clipInfo = {
   hero: ["Moonlight Sonata", "Beethoven · I. Adagio sostenuto"],
   rhapsody: ["Hungarian Rhapsody No. 2", "Liszt · opening"],
   traumerei: ["Träumerei", "Schumann · Kinderszenen"],
-  train_1: ["Measured", "Training set · recorded notes and finger labels"],
-  train_2: ["Flowing", "Training set · recorded notes and finger labels"],
-  train_4: ["Fast", "Training set · recorded notes and finger labels"]
+  train_1: ["Easy", ""],
+  train_2: ["Medium", ""],
+  train_4: ["Fast", ""]
 };
 const noteName = m => ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][m % 12] + (Math.floor(m / 12) - 1);
 const time = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, "0")}`;
@@ -52,7 +52,7 @@ class Studio {
     const tracks = this.training ? [["refpedal", "Recorded MIDI + pedal"]] : [["pred", "Predicted notes"], ["ref", "Recorded MIDI"], ["refpedal", "Recorded MIDI + pedal"]];
     el.innerHTML = `
       <div class="studio-tabs" role="group" aria-label="${this.training ? "Training performance" : "Choose a performance"}">
-        ${this.ids.map((id, i) => `<button data-id="${id}" aria-pressed="${i === 0}"><strong>${clipInfo[id][0]}</strong><span>${clipInfo[id][1]}</span></button>`).join("")}
+        ${this.ids.map((id, i) => `<button data-id="${id}" aria-pressed="${i === 0}"><strong>${clipInfo[id][0]}</strong>${clipInfo[id][1] ? `<span>${clipInfo[id][1]}</span>` : ""}</button>`).join("")}
       </div>
       <div class="studio-controls">
         <div class="control-group"><span class="control-label">Show</span><button class="pill fingers-button" aria-pressed="true">Fingers</button>${this.training ? "" : '<button class="pill reference-toggle" aria-pressed="false">Reference notes</button>'}</div>
@@ -269,12 +269,12 @@ class Studio {
     const row = (bottom - top) / (this.maxPitch - this.minPitch + 1);
     const y = m => top + (this.maxPitch - m) * row;
     ctx.clearRect(0, 0, w, h);
-    ctx.font = "9px Arial";
+    ctx.font = "10px \"IBM Plex Sans\", system-ui, Arial, sans-serif";
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
     for (let pitch = this.minPitch; pitch <= this.maxPitch; pitch++) {
       if (pitch % 12 === 0) {
-        ctx.fillStyle = "#9fb6b8"; ctx.fillText(noteName(pitch), left - 8, y(pitch) + row / 2);
+        ctx.fillStyle = "#9aa6b0"; ctx.fillText(noteName(pitch), left - 8, y(pitch) + row / 2);
         ctx.strokeStyle = "#ffffff16"; ctx.beginPath(); ctx.moveTo(left, y(pitch) + row / 2); ctx.lineTo(right, y(pitch) + row / 2); ctx.stroke();
       }
     }
@@ -282,14 +282,14 @@ class Studio {
     for (let second = Math.ceil(this.windowStart); second <= this.windowStart + this.windowDuration; second++) {
       const sx = x(second);
       ctx.strokeStyle = "#ffffff0a"; ctx.beginPath(); ctx.moveTo(sx, top); ctx.lineTo(sx, bottom); ctx.stroke();
-      ctx.fillStyle = "#93abad"; ctx.fillText(`${second}s`, sx, h - 9);
+      ctx.fillStyle = "#8d99a3"; ctx.fillText(`${second}s`, sx, h - 9);
     }
     ctx.save();
     ctx.beginPath(); ctx.rect(left, top, right - left, bottom - top); ctx.clip();
     if (this.reference && !this.training) {
       this.data.reference.forEach(n => {
         if (n.off < this.windowStart || n.on > this.windowStart + this.windowDuration) return;
-        ctx.strokeStyle = n.match ? "#e6eee78c" : "#e9e8db";
+        ctx.strokeStyle = n.match ? "#e6e9ec8c" : "#e6e9ec";
         ctx.lineWidth = 1;
         ctx.strokeRect(x(n.on), y(n.m) + .5, Math.max(2, x(n.off) - x(n.on)), Math.max(3, row - 1));
       });
@@ -300,7 +300,7 @@ class Studio {
       const nx = x(n.on), ny = y(n.m) + 1.5, nw = Math.max(3, x(n.off) - nx), nh = Math.max(3, row - 3);
       const active = n.on <= t && n.off > t;
       const wrong = this.reference && (n.match === false || n.refFinger && (n.refFinger !== n.f || n.refHand !== n.h));
-      ctx.fillStyle = wrong ? "#d5a4ed" : n.h === 0 ? "#55c1bc" : n.h === 1 ? "#efb38b" : "#bbc9c4";
+      ctx.fillStyle = wrong ? "#d5a4ed" : n.h === 0 ? "#55c1bc" : n.h === 1 ? "#efb38b" : "#b9c2ca";
       ctx.globalAlpha = active || n === this.selected ? 1 : .66;
       ctx.beginPath(); ctx.roundRect(nx, ny, nw, nh, Math.min(2, nh / 2)); ctx.fill();
       if (active || n === this.selected) { ctx.strokeStyle = "#ffffffb3"; ctx.lineWidth = 1; ctx.stroke(); }
@@ -309,9 +309,9 @@ class Studio {
     });
     ctx.restore();
     const px = x(t);
-    ctx.strokeStyle = "#eff9f1"; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#f2f4f6"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(px, top - 3); ctx.lineTo(px, bottom + 1); ctx.stroke();
-    ctx.fillStyle = "#eff9f1"; ctx.beginPath(); ctx.moveTo(px - 3, top - 4); ctx.lineTo(px + 3, top - 4); ctx.lineTo(px, top + 1); ctx.fill();
+    ctx.fillStyle = "#f2f4f6"; ctx.beginPath(); ctx.moveTo(px - 3, top - 4); ctx.lineTo(px + 3, top - 4); ctx.lineTo(px, top + 1); ctx.fill();
     this.seek.value = t;
     this.seek.setAttribute("aria-valuetext", `${t.toFixed(1)} of ${this.data.duration} seconds`);
     $(".time-label", this.el).textContent = `${time(t)} / ${time(this.data.duration)}`;
@@ -364,13 +364,11 @@ clipData("hero").then(data => {
   const keys = [];
   for (let m = lo; m <= hi; m++) keys.push(m);
   const black = m => [1, 3, 6, 8, 10].includes(m % 12);
-  $(".key-strips").innerHTML = keys.map(m => {
-    const [a, b] = data.geometry[String(m)];
-    return `<i class="${black(m) ? "black" : ""}" style="left:${(a - left) / w * 100}%;width:${(b - a) / w * 100}%"></i>`;
-  }).join("");
+  const col = m => { const [a, b] = data.geometry[String(m)]; return `left:${(a - left) / w * 100}%;width:${(b - a) / w * 100}%`; };
+  $(".key-strips").innerHTML = keys.filter(m => !black(m)).map(m => `<i style="${col(m)}"></i>`).join("") + keys.filter(black).map(m => `<i class="black" style="${col(m)}"></i>`).join("");
   const grid = $(".token-grid");
-  grid.style.setProperty("--n", keys.length);
-  grid.innerHTML = Array.from({ length: 3 }, () => keys.map((m, i) => `<i style="--i:${i}"></i>`).join("")).join("");
+  grid.innerHTML = keys.map((m, i) => `<i class="${black(m) ? "black" : ""}" style="${col(m)};--i:${i}"></i>`).join("");
+  $(".token-count").textContent = `${keys.length} keys in view · ${keys.length} tokens`;
   const shown = active.filter(n => n.h === 1).sort((a, b) => b.m - a.m)[0] || active[0];
   if (shown) {
     $("#method-note").textContent = noteName(shown.m);

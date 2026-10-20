@@ -6,7 +6,7 @@ Inken Grüner, A. Sophia Koepke). The published page is on the `gh-pages` branch
 this branch is a self-contained alternative.
 
 Open `index.html` in a browser, directly from the folder or through any static server
-(for example `python3 -m http.server 8000`). No build step, no external requests. Details, provenance
+(for example `python3 -m http.server 8000`). No build step; the only external request is the IBM Plex Sans font. Details, provenance
 of the clips and the asset script are in `INTERACTIVE_PREVIEW.md`.
 
 Code and model weights: https://github.com/Timbermorph/PianoLite · Dataset:

@@ -1,13 +1,16 @@
-# PianoLite and PianoVid-R
+# PianoLite and PianoVid-R · interactive project page
 
-Project page for *A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition*
-(Jianzhe Liu, Danqing Chen, Inken Grüner, A. Sophia Koepke).
+Interactive version of the project page for *A Video Dataset and Key-Aligned Model for
+Visual Piano Transcription and Fingering Recognition* (Jianzhe Liu, Danqing Chen,
+Inken Grüner, A. Sophia Koepke). The published page is on the `gh-pages` branch;
+this branch is a self-contained alternative.
 
-Page: https://timbermorph.github.io/PianoLite/
+Open `index.html` in a browser, directly from the folder or through any static server
+(for example `python3 -m http.server 8000`). No build step, no external requests. Details, provenance
+of the clips and the asset script are in `INTERACTIVE_PREVIEW.md`.
 
-Code and model weights: https://github.com/Timbermorph/PianoLite. Dataset: https://huggingface.co/datasets/Timbermorph/PianoVid-R.
+Code and model weights: https://github.com/Timbermorph/PianoLite · Dataset:
+https://huggingface.co/datasets/Timbermorph/PianoVid-R
 
-The PianoVAM clip in `assets/video/vamfingers_*` is derived from the PianoVAM dataset
-(Kim et al., https://huggingface.co/datasets/PianoVAM/PianoVAM_v1) and is shared under CC BY-NC-SA 4.0.
-The printed score excerpt `assets/img/moonlight_printed_bars1-6.png` is from the Mutopia Project edition of
-Beethoven's Sonata No. 14, Op. 27 No. 2 (engraved by Stewart Holmes, 2007), CC BY-SA 2.5.
+The printed score excerpt `assets/moonlight_printed_bars1-6.png` is from the Mutopia Project
+edition of Beethoven's Sonata No. 14, Op. 27 No. 2 (engraved by Stewart Holmes, 2007), CC BY-SA 2.5.

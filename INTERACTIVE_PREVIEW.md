@@ -1,16 +1,17 @@
 # PianoLite interactive project page
 
-A redesign of the project page on the `interactive-preview` branch, based on the
-existing `gh-pages` branch. The original root `index.html` and `assets/` are
-unchanged. The new site lives entirely in `dist/`.
+A redesign of the project page, developed on the `interactive-preview` branch.
+The branch is self-contained: the page is the root `index.html`. The published
+page stays on `gh-pages`; the two branches do not share files.
 
 ## Run
 
 ```bash
-python3 -m http.server 8000 --directory dist
+python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. There is no build step, no third-party JavaScript,
+Open `http://localhost:8000`, or open `index.html` directly from the folder: the clip
+notes ship in `assets/clips-data.js`, so no server is needed. There is no build step, no third-party JavaScript,
 no external font and no analytics; institution logos are local files.
 
 ## What the page does
@@ -26,15 +27,17 @@ no external font and no analytics; institution logos are local files.
   80.9 % finger accuracy), each counted up on scroll and backed by the comparison
   it comes from (pianists per dataset, onset F1 per model, finger/hand accuracy).
 - **Method.** A three-step animated schematic; selecting a step pauses the sequence.
+  The key-alignment frame shows two octaves of the Moonlight clip at 2.6 s with
+  strips drawn on the measured key boxes (`assets/hero.json` geometry) and the
+  keys pressed at that moment highlighted, down to their tokens and the two heads.
 - **Dataset.** Totals, and three training-set performances with recorded notes
   and video-derived finger labels.
-- **Transfer.** The PianoVAM example on an unseen piano.
-- **Results.** Three figures with one control each: every model on every metric
-  of the main table (metric toggle), the unseen-piano experiment with a slider
-  over the amount of adaptation data (zero-shot, 5 min, 5.7 h) and a PianoVAM /
-  R3s switch, and the ablations with a transcription-metric toggle. Bars start
-  at zero; PianoLite is the only colored series, every other model is neutral gray.
-- **Score.** The existing MusicXML/MIDI export and the printed-edition comparison.
+- **Results.** Two figures with one control each: every model on every metric
+  of the main table (metric toggles), and the unseen-piano experiment with a
+  slider over the amount of adaptation data (zero-shot, 5 min, 5.7 h) and a
+  PianoVAM / R3s switch. Bars start at zero; PianoLite is the only colored series,
+  every other model is neutral gray.
+- **Score.** The MusicXML/MIDI export next to the printed edition.
 - **Reader tools.** Paper / Code / Weights / Dataset / BibTeX buttons under the
   title (the Paper button says that the preprint follows), a BibTeX box with
   one-click copy (the top-bar BibTeX link copies too), a link-copy button on every
@@ -45,18 +48,18 @@ no external font and no analytics; institution logos are local files.
   with the abstract and the four tables as Markdown.
 
 Every number on the page is taken from the tables of `paper/icassp2027/main.tex`
-in the research repository (Tables 1 to 4); `dist/extras.js` holds them verbatim.
+in the research repository (Tables 1 to 3); `extras.js` holds them verbatim.
 
 ## Files
 
 | Path | Role |
 | --- | --- |
-| `dist/index.html` | the page |
-| `dist/style.css` | styles; theme tokens on `:root`, dark overrides under `[data-theme=dark]` and `prefers-color-scheme` |
-| `dist/app.js` | the performance studios and the method schematic |
-| `dist/extras.js` | theme, menu, chapter links, BibTeX copy, take-away tiles, result figures |
-| `dist/llms.txt` | plain-text summary |
-| `dist/assets/` | clips (`<id>.json`, `<id>-<track>.mp4`, posters), scores, overview figure, logos |
+| `index.html` | the page |
+| `style.css` | styles; theme tokens on `:root`, dark overrides under `[data-theme=dark]` and `prefers-color-scheme` |
+| `app.js` | the performance studios and the method schematic |
+| `extras.js` | theme, menu, chapter links, BibTeX copy, take-away tiles, result figures |
+| `llms.txt` | plain-text summary |
+| `assets/` | clips (`clips-data.js` and the same notes as `<id>.json`, `<id>-<track>.mp4`, posters), `method.jpg` (frame at 2.6 s), scores, overview figure, logos |
 | `scripts/prepare_interactive_assets.py` | regenerates the clip assets |
 
 ## Provenance of the clips
@@ -86,9 +89,8 @@ files are kept locally in the ignored `.asset-cache/`.
 
 The method animation is an explanatory schematic, not a recording of inference.
 The architecture image and score assets are reused from the original page.
-The PianoVAM example reuses the original annotated clip, with its original
-CC BY-NC-SA 4.0 credit. The printed Beethoven excerpt is Stewart Holmes's Mutopia
-edition, CC BY-SA 2.5. Both credits are visible next to the media.
+The printed Beethoven excerpt is Stewart Holmes's Mutopia edition, CC BY-SA 2.5;
+the credit is visible next to the image.
 
 ## Regenerate assets
 
@@ -104,5 +106,5 @@ to the dataset or to the original `website/`.
 ## Branches
 
 The page is developed on `interactive-preview`. Neither `main` nor `gh-pages` is
-touched by it; publishing means merging `dist/` into `gh-pages` when the page is
-approved.
+touched by it; publishing means replacing the contents of `gh-pages` with this
+branch when the page is approved.

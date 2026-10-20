@@ -7,9 +7,9 @@ const clipInfo = {
   hero: ["Moonlight Sonata", "Beethoven · I. Adagio sostenuto"],
   rhapsody: ["Hungarian Rhapsody No. 2", "Liszt · opening"],
   traumerei: ["Träumerei", "Schumann · Kinderszenen"],
-  train_1: ["Measured", "Training performance · a measured pace"],
-  train_2: ["Flowing", "Training performance · a flowing passage"],
-  train_3: ["Fast", "Training performance · a faster passage"]
+  train_1: ["Measured", "Training set · recorded notes and finger labels"],
+  train_2: ["Flowing", "Training set · recorded notes and finger labels"],
+  train_3: ["Fast", "Training set · recorded notes and finger labels"]
 };
 const noteName = m => ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][m % 12] + (Math.floor(m / 12) - 1);
 const time = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, "0")}`;
@@ -21,6 +21,13 @@ const icons = {
   muted: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2zM14 7l4 6m0-6-4 6"/></svg>'
 };
 const studios = [];
+// clip notes come with the page (assets/clips-data.js); the JSON files are the fallback
+async function clipData(id) {
+  if (window.CLIP_DATA && window.CLIP_DATA[id]) return window.CLIP_DATA[id];
+  const response = await fetch(`assets/${id}.json`);
+  if (!response.ok) throw new Error("Clip data unavailable");
+  return response.json();
+}
 let activeAudioOwner = null;
 function claimAudio(owner) {
   if (activeAudioOwner && activeAudioOwner !== owner) activeAudioOwner.silence();
@@ -42,19 +49,22 @@ class Studio {
     this.ready = false;
     this.selected = null;
     this.noteRects = [];
+    const tracks = this.training ? [["refpedal", "Recorded MIDI + pedal"]] : [["pred", "Predicted notes"], ["ref", "Recorded MIDI"], ["refpedal", "Recorded MIDI + pedal"]];
     el.innerHTML = `
       <div class="studio-tabs" role="group" aria-label="${this.training ? "Training performance" : "Choose a performance"}">
-        ${this.ids.map((id, i) => `<button data-id="${id}" aria-pressed="${i === 0}">${clipInfo[id][0]}</button>`).join("")}
+        ${this.ids.map((id, i) => `<button data-id="${id}" aria-pressed="${i === 0}"><strong>${clipInfo[id][0]}</strong><span>${clipInfo[id][1]}</span></button>`).join("")}
       </div>
-      <div class="studio-head"><span class="clip-name"></span><div class="view-tools"><button class="text-button focus-button" aria-pressed="${this.focused}">Focus keys</button><button class="text-button fingers-button" aria-pressed="true">Fingers on</button></div></div>
+      <div class="studio-controls">
+        <div class="control-group"><span class="control-label">Show</span><button class="pill fingers-button" aria-pressed="true">Fingers</button><button class="pill focus-button" aria-pressed="${this.focused}">Zoom to the played keys</button>${this.training ? "" : '<button class="pill reference-toggle" aria-pressed="false">Reference notes</button>'}</div>
+        <div class="control-group audio-seg" role="group" aria-label="Sound source"><span class="control-label">Sound</span>${tracks.map(([k, label]) => `<button class="pill" data-track="${k}" aria-pressed="${k === this.track}">${label}</button>`).join("")}</div>
+      </div>
       <div class="video-viewport"><video muted playsinline loop preload="metadata" aria-label="Silent piano performance"></video><svg class="key-overlay" aria-hidden="true"></svg><span class="video-badge">Silent input</span></div>
       <div class="roll-section">
-        <div class="roll-top"><span class="eyebrow">${this.training ? "Recorded notes & finger labels" : "PianoLite · predicted notes"}</span><div class="roll-legend"><span><i class="dot"></i>Left</span><span><i class="dot right"></i>Right</span><span class="ref-legend" hidden><i class="dot ref"></i>Reference</span></div></div>
+        <div class="roll-top"><span class="eyebrow">${this.training ? "Recorded notes and finger labels" : "Predicted notes"}</span><div class="roll-legend"><span><i class="dot"></i>Left hand</span><span><i class="dot right"></i>Right hand</span><span class="ref-legend" hidden><i class="dot ref"></i>Reference</span></div></div>
         <canvas class="roll" tabindex="0" role="img" aria-label="Interactive piano roll. Click a note to inspect it. Use left and right arrows to move through the performance."></canvas>
-        <div class="roll-detail"><span class="note-inspect">Loading the performance…</span><span class="roll-hint">Tap a note to inspect</span></div>
+        <div class="roll-detail"><span class="note-inspect">Loading…</span><span class="roll-hint">Click a note to inspect it</span></div>
       </div>
-      <div class="transport"><button class="play-button" aria-label="Play performance" disabled>${icons.play}</button><span class="time-label">0:00 / 0:20</span><input class="seek" type="range" min="0" max="20" step="0.01" value="0" aria-label="Playback position in seconds"><button class="sound-button" aria-pressed="false">${icons.muted}<span>Sound off</span></button></div>
-      <div class="studio-bottom"><label class="audio-select">Listen to <select aria-label="Audio source">${this.training ? '<option value="refpedal">Recorded MIDI + pedal</option>' : '<option value="pred">Predicted notes</option><option value="ref">Recorded MIDI</option><option value="refpedal">Recorded MIDI + pedal</option>'}</select></label>${this.training ? '<span class="clip-status">PianoVid-R · training set</span>' : '<label class="check-control"><input type="checkbox" class="reference-toggle">Compare reference</label><span class="clip-status"></span>'}</div>`;
+      <div class="transport"><button class="play-button" aria-label="Play performance" disabled>${icons.play}</button><span class="time-label">0:00 / 0:20</span><input class="seek" type="range" min="0" max="20" step="0.01" value="0" aria-label="Playback position in seconds"><button class="sound-button" aria-pressed="false">${icons.muted}<span>Sound off</span></button></div>`;
     this.video = $("video", el);
     this.video.muted = true;
     this.video.volume = .8;
@@ -99,12 +109,12 @@ class Studio {
     $(".fingers-button", this.el).addEventListener("click", e => {
       this.fingers = !this.fingers;
       e.currentTarget.setAttribute("aria-pressed", String(this.fingers));
-      e.currentTarget.textContent = `Fingers ${this.fingers ? "on" : "off"}`;
       this.lastOverlay = null;
       this.draw();
     });
-    $(".reference-toggle", this.el)?.addEventListener("change", e => {
-      this.reference = e.currentTarget.checked;
+    $(".reference-toggle", this.el)?.addEventListener("click", e => {
+      this.reference = !this.reference;
+      e.currentTarget.setAttribute("aria-pressed", String(this.reference));
       $(".ref-legend", this.el).hidden = !this.reference;
       this.lastOverlay = null;
       this.draw();
@@ -121,10 +131,12 @@ class Studio {
         this.play();
       }
     });
-    $(".audio-select select", this.el).addEventListener("change", e => {
-      this.track = e.currentTarget.value;
+    $$(".audio-seg button", this.el).forEach(btn => btn.addEventListener("click", () => {
+      if (btn.dataset.track === this.track) return;
+      this.track = btn.dataset.track;
+      $$(".audio-seg button", this.el).forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       this.switchMedia(this.video.currentTime, !this.video.paused);
-    });
+    }));
     this.video.addEventListener("play", () => {
       this.playBtn.innerHTML = icons.pause;
       this.playBtn.setAttribute("aria-label", "Pause performance");
@@ -164,14 +176,11 @@ class Studio {
     this.selected = null;
     this.id = id;
     this.playBtn.disabled = true;
-    this.readout.textContent = "Loading the performance…";
+    this.readout.textContent = "Loading…";
     $$(".studio-tabs button", this.el).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-    $(".clip-name", this.el).textContent = clipInfo[id][1];
     this.video.poster = `assets/${id}.jpg`;
     try {
-      const response = await fetch(`assets/${id}.json`);
-      if (!response.ok) throw new Error("Clip data unavailable");
-      const data = await response.json();
+      const data = await clipData(id);
       if (token !== this.loadToken) return;
       this.data = data;
       this.seek.max = data.duration;
@@ -184,12 +193,11 @@ class Studio {
       this.ready = true;
       this.switchMedia(0, this.visible && !this.userPaused && !document.hidden);
       this.playBtn.disabled = false;
-      if (!this.training) $(".clip-status", this.el).textContent = `PianoVid-R · ${data.split} set`;
       this.resize();
       this.draw();
     } catch (e) {
       if (token !== this.loadToken) return;
-      this.readout.textContent = "The performance could not load. Choose a tab to retry.";
+      this.readout.textContent = "The performance could not load. Choose a performance to retry.";
     }
   }
   layoutVideo() {
@@ -336,7 +344,7 @@ class Studio {
       const ref = n.refFinger && this.reference ? ` · reference: ${n.refHand === 0 ? "L" : "R"}${n.refFinger}` : "";
       this.readout.innerHTML = `${noteName(n.m)} <span class="note-hand ${n.h === 1 ? "right" : ""}">${hand}${n.f ? ` ${n.f}` : ""}</span> · ${(n.off - n.on).toFixed(2)} s${ref}`;
     } else {
-      this.readout.innerHTML = active.length ? active.slice(0, 5).map(n => `<span class="note-hand ${n.h === 1 ? "right" : ""}">${noteName(n.m)} · ${n.h === 0 ? "L" : n.h === 1 ? "R" : ""}${n.f || "unlabelled"}</span>`).join(" &nbsp; ") : "Listen with your eyes.";
+      this.readout.innerHTML = active.length ? active.slice(0, 5).map(n => `<span class="note-hand ${n.h === 1 ? "right" : ""}">${noteName(n.m)} · ${n.h === 0 ? "L" : n.h === 1 ? "R" : ""}${n.f || "unlabelled"}</span>`).join(" &nbsp; ") : "No key pressed.";
     }
   }
 }
@@ -349,12 +357,36 @@ reduced.addEventListener("change", e => { if (e.matches) studios.forEach(s => s.
 
 // A small, explicit schematic. The animation explains the architecture, not model inference.
 const scene = $(".method-visual");
-$(".key-strips").innerHTML = Array.from({ length: 16 }, () => "<i></i>").join("");
-$(".token-grid").innerHTML = Array.from({ length: 48 }, (_, i) => `<i style="--i:${i % 16}"></i>`).join("");
+// Two octaves of the Moonlight clip at 2.6 s, strips on the measured key boxes, pressed keys highlighted.
+clipData("hero").then(data => {
+  const lo = 46, hi = 70, t = 2.6, pad = 3;
+  const left = data.geometry[String(lo)][0] - pad, right = data.geometry[String(hi)][1] + pad, w = right - left;
+  const stack = $(".frame-stack"), img = $("img", stack);
+  stack.style.aspectRatio = `${w} / 100`;
+  img.style.width = `${800 / w * 100}%`;
+  img.style.left = `${-left / w * 100}%`;
+  const active = data.notes.filter(n => n.on <= t && n.off > t && n.m >= lo && n.m <= hi);
+  const pressed = new Set(active.map(n => n.m));
+  const keys = [];
+  for (let m = lo; m <= hi; m++) keys.push(m);
+  const black = m => [1, 3, 6, 8, 10].includes(m % 12);
+  $(".key-strips").innerHTML = keys.map(m => {
+    const [a, b] = data.geometry[String(m)];
+    return `<i class="${black(m) ? "black" : ""}${pressed.has(m) ? " on" : ""}" style="left:${(a - left) / w * 100}%;width:${(b - a) / w * 100}%"></i>`;
+  }).join("");
+  const grid = $(".token-grid");
+  grid.style.setProperty("--n", keys.length);
+  grid.innerHTML = Array.from({ length: 3 }, () => keys.map((m, i) => `<i class="${pressed.has(m) ? "on" : ""}" style="--i:${i}"></i>`).join("")).join("");
+  const shown = active.filter(n => n.h === 1).sort((a, b) => b.m - a.m)[0] || active[0];
+  if (shown) {
+    $("#method-note").textContent = noteName(shown.m);
+    $("#method-finger").textContent = `${shown.h === 0 ? "L" : "R"} · ${shown.f}`;
+  }
+}).catch(() => {});
 const methodText = [
-  ["One token for every key", "Rectified video frames are divided into key-aligned strips. Each strip becomes a token, preserving the link between a feature and its piano key."],
-  ["Context across keys and time", "Cross-key blocks attend to neighboring keys within a frame. Temporal blocks track each key over successive frames. The key-level structure is retained throughout."],
-  ["Shared features, two outputs", "Parallel heads predict note onset, hold, offset and velocity, and the finger pressing each key. Neither recorded audio nor known notes are required as input."]
+  ["One token for every key", "Each rectified frame is cut into strips aligned with the piano keys. Every strip becomes one token."],
+  ["Context across keys and time", "Cross-key blocks attend to neighboring keys within a frame; temporal blocks follow each key over successive frames."],
+  ["Two heads, the same features", "One head predicts onset, hold, offset and velocity for every key; the other predicts the finger pressing it."]
 ];
 let stage = 0, methodPaused = reduced.matches, methodVisible = false;
 function setStage(i) {
@@ -374,33 +406,4 @@ new IntersectionObserver(([e]) => { methodVisible = e.isIntersecting; updateMeth
 setInterval(() => { if (methodVisible && !methodPaused && !document.hidden) setStage((stage + 1) % 3); }, 6000);
 updateMethodMotion();
 
-const transfer = $("#transfer-video");
-let transferVisible = false, transferPaused = reduced.matches;
-const transferOwner = { silence() { transfer.muted = true; updateTransfer(); } };
-function updateTransfer() {
-  $("#transfer-play").textContent = transfer.paused ? "Play" : "Pause";
-  $("#transfer-sound").textContent = transfer.muted ? "Sound off" : "Sound on";
-  $("#transfer-sound").setAttribute("aria-pressed", String(!transfer.muted));
-}
-$("#transfer-play").addEventListener("click", () => {
-  if (transfer.paused) { transferPaused = false; transfer.play().catch(() => {}); }
-  else { transferPaused = true; transfer.pause(); }
-});
-$("#transfer-sound").addEventListener("click", () => {
-  if (transfer.muted) { claimAudio(transferOwner); transfer.muted = false; transferPaused = false; transfer.play().catch(() => {}); }
-  else transfer.muted = true;
-  updateTransfer();
-});
-["play", "pause", "volumechange"].forEach(name => transfer.addEventListener(name, updateTransfer));
-new IntersectionObserver(([e]) => {
-  transferVisible = e.isIntersecting;
-  if (transferVisible && !transferPaused && !document.hidden) transfer.play().catch(() => {});
-  else transfer.pause();
-}, { threshold: .4 }).observe(transfer);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) transfer.pause();
-  else if (transferVisible && !transferPaused) transfer.play().catch(() => {});
-});
-reduced.addEventListener("change", e => {
-  if (e.matches) { methodPaused = true; updateMethodMotion(); transferPaused = true; transfer.pause(); }
-});
+reduced.addEventListener("change", e => { if (e.matches) { methodPaused = true; updateMethodMotion(); } });

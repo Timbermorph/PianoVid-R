@@ -72,7 +72,7 @@ Transcription F1 (On50 / +Off50 / +Vel50) for architectural variants.
 
 ## The interactive page
 
-The page shows real PianoLite predictions on three recorded performances (Moonlight Sonata, test split; Hungarian Rhapsody No. 2 and Träumerei, validation split), synchronized with the rectified video, browser-drawn key and finger overlays and a piano roll. Sound is synthesized from predicted notes or from the recorded MIDI; the model receives silent video. Three training-set excerpts show the recorded notes and video-derived finger labels. A PianoVAM clip shows zero-shot transfer to an unseen piano. The Moonlight Sonata excerpt is exported as a MusicXML score with predicted fingering.
+The page shows real PianoLite predictions on three recorded performances (Moonlight Sonata, test split; Hungarian Rhapsody No. 2 and Träumerei, validation split), synchronized with the rectified video, browser-drawn key and finger overlays and a piano roll. Sound is synthesized from predicted notes or from the recorded MIDI; the model receives silent video. Three training-set excerpts show the recorded notes and video-derived finger labels. The Moonlight Sonata excerpt is exported as a MusicXML score with predicted fingering, shown next to the printed edition.
 
 ## Citation
 

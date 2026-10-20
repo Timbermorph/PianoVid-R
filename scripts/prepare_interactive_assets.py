@@ -7,7 +7,7 @@ import cv2,numpy as np
 ROOT=Path('/home/wiss/ljia/ECCV_PianoProject')
 sys.path.insert(0,str(ROOT))
 from scripts.tools.finger_notes_common import RecordingFingerRolls,gt_finger_for_notes
-OUT=Path(__file__).resolve().parents[1]/'dist/assets';OUT.mkdir(parents=True,exist_ok=True)
+OUT=Path(__file__).resolve().parents[1]/'assets';OUT.mkdir(parents=True,exist_ok=True)
 CACHE=Path(__file__).resolve().parents[1]/'.asset-cache';CACHE.mkdir(parents=True,exist_ok=True)
 DATA=Path('/storage/slurm/ljia/dataset/chunked_pianovid_rb')
 rows=list(csv.DictReader(open(DATA/'dataset_r.csv')))
@@ -61,6 +61,3 @@ for tag,title,subtitle,split in clips:
 (OUT/'clips.json').write_text(json.dumps(manifest))
 for name in ['hero_score.svg','hero_score.musicxml','hero_score.mid','moonlight_printed_bars1-6.png','overview.png']:
  shutil.copy2(ROOT/'website/assets/img'/name,OUT/name)
-# Transfer retains the original annotated example and its license.
-subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(ROOT/'website/assets/video/vamfingers_predaudio.mp4'),'-c','copy',str(OUT/'transfer.mp4')],check=True)
-shutil.copy2(ROOT/'website/assets/video/vamfingers_poster.jpg',OUT/'transfer.jpg')

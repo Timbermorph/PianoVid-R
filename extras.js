@@ -71,7 +71,7 @@
     b.title = "Copy link";
     b.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.8 5.2"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1.2-1.2"/></svg><span class="h-link-tip">Copy link</span>';
     b.addEventListener("click", async () => {
-      await copyText(`${location.origin}${location.pathname}#${id}`);
+      await copyText(`${location.href.split("#")[0]}#${id}`);
       history.replaceState(null, "", `#${id}`);
       flash(b, "Copy link");
     });
@@ -118,17 +118,17 @@
     // Table 2: joint transcription and fingering on the PianoVid-R test set
     metrics: ["Frame", "On50", "On100", "+Off50", "+Off100", "+Vel50", "+Vel100", "Finger acc.", "Hand acc.", "+Finger50", "+Hand50"],
     metricText: {
-      "Frame": ["Frame F1", "Which keys are down in each video frame."],
-      "On50": ["Onset F1, 50 ms", "A note counts when its pitch matches and its onset lies within 50 ms of the recorded one."],
-      "On100": ["Onset F1, 100 ms", "The same with a 100 ms onset tolerance, the usual setting for video transcription."],
-      "+Off50": ["Onset and offset F1, 50 ms", "Onset within 50 ms, and the note also has to end at the right time."],
-      "+Off100": ["Onset and offset F1, 100 ms", "Onset and offset, with 100 ms tolerance."],
-      "+Vel50": ["Onset and velocity F1, 50 ms", "Onset within 50 ms, and the predicted MIDI velocity has to match as well."],
-      "+Vel100": ["Onset and velocity F1, 100 ms", "Onset and velocity, with 100 ms tolerance."],
-      "Finger acc.": ["Finger accuracy", "The share of labeled reference onsets whose finger is predicted correctly, out of five."],
-      "Hand acc.": ["Hand accuracy", "The share of labeled reference onsets assigned to the correct hand."],
-      "+Finger50": ["Joint note and finger F1", "Onset within 50 ms, and the finger pressing the key has to be right too."],
-      "+Hand50": ["Joint note and hand F1", "Onset within 50 ms, and the hand has to be right too."]
+      "Frame": ["Frame F1", "Which keys are down in each frame."],
+      "On50": ["Onset F1, 50 ms", "Right pitch, onset within 50 ms of the recorded MIDI."],
+      "On100": ["Onset F1, 100 ms", "Right pitch, onset within 100 ms."],
+      "+Off50": ["Onset and offset F1, 50 ms", "The note also has to end at the right time."],
+      "+Off100": ["Onset and offset F1, 100 ms", "Onset and offset within 100 ms."],
+      "+Vel50": ["Onset and velocity F1, 50 ms", "The MIDI velocity has to match as well."],
+      "+Vel100": ["Onset and velocity F1, 100 ms", "Onset and velocity within 100 ms."],
+      "Finger acc.": ["Finger accuracy", "Correct finger, over all labeled reference onsets."],
+      "Hand acc.": ["Hand accuracy", "Correct hand, over all labeled reference onsets."],
+      "+Finger50": ["Joint note and finger F1", "Onset within 50 ms and the right finger."],
+      "+Hand50": ["Joint note and hand F1", "Onset within 50 ms and the right hand."]
     },
     main: [
       ["S2S", "Koepke et al., 2020", [77.5, 70.3, 83.2, 52.4, 73.0, null, null, null, null, null, null]],
@@ -142,14 +142,7 @@
     transfer: {
       vam: { name: "PianoVAM", stops: [["Zero-shot", "no adaptation data", { V2N: [0.4, 0.1, 0.3], PianoLite: [54.3, 24.7, 69.9] }], ["5 min", "five minutes of PianoVAM", { V2N: [15.5, 14.9, 17.1], PianoLite: [71.4, 75.9, 79.0] }], ["5.7 h", "the PianoVAM training set", { V2N: [75.8, 75.1, 82.6], PianoLite: [82.7, 87.8, 90.8] }]] },
       r3: { name: "R3s", stops: [["Zero-shot", "no adaptation data", { V2N: [2.1, 0.3, 1.4], PianoLite: [39.5, 9.6, 58.0] }]] }
-    },
-    // Table 4: ablations, transcription F1 for On50, +Off50, +Vel50
-    ablation: [
-      ["Key alignment", [["Grid patches, global pooling", 64.7, 59.3, 38.8], ["Grid patches, learned key map", 85.8, 78.4, 53.6], ["Key-aligned token, without 3 bands", 90.7, 83.6, 59.4]]],
-      ["Cross-key blocks", [["No cross-key blocks", 88.5, 82.7, 56.2], ["Global attention", 92.3, 87.7, 60.0], ["Cross-key convolution", 91.5, 87.7, 60.1]]],
-      ["Temporal blocks", [["No temporal blocks", 91.0, 85.2, 57.1], ["All after the cross-key blocks", 90.3, 84.1, 59.0], ["Temporal attention", 90.9, 86.9, 59.4]]],
-      ["Full model", [["Cross-key conv. + temporal attention", 91.4, 87.4, 60.5], ["Transcription head only", 92.6, 88.1, 60.5], ["PianoLite, joint heads", 92.6, 88.1, 60.4]]]
-    ]
+    }
   };
 
   // ---------- one bar list, reused by the tiles and the result figures.
@@ -201,21 +194,17 @@
     const order = ["PianoLite", "V2N", "PPAN", "S2S", "V2R", "Lee et al."];
     const rows = order.map(n => { const m = D.main.find(x => x[0] === n); return { label: m[0], sub: m[1] === "ours" ? "" : m[1], value: 0, ours: m[1] === "ours" }; });
     const set = barList(cmp, rows, { max: 100 });
-    const toggle = $("#cmp-toggle"), title = $("#cmp-title"), text = $("#cmp-text"), gap = $("#cmp-gap");
-    toggle.innerHTML = D.metrics.map((m, i) => `<button type="button" data-k="${i}" aria-pressed="${m === "On50"}"${i === 7 ? ' class="first-of-group"' : ""}>${m}</button>`).join("");
+    const toggles = [$("#cmp-toggle"), $("#cmp-toggle-f")], title = $("#cmp-title"), text = $("#cmp-text");
+    toggles[0].innerHTML = D.metrics.slice(0, 7).map((m, i) => `<button type="button" data-k="${i}" aria-pressed="${m === "On50"}">${m}</button>`).join("");
+    toggles[1].innerHTML = D.metrics.slice(7).map((m, i) => `<button type="button" data-k="${i + 7}" aria-pressed="false">${m.replace(" acc.", "")}</button>`).join("");
     function pick(i) {
-      $$("button", toggle).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.k === i)));
-      const vals = order.map(n => D.main.find(x => x[0] === n)[2][i]);
-      set(vals);
+      toggles.forEach(t => $$("button", t).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.k === i))));
+      set(order.map(n => D.main.find(x => x[0] === n)[2][i]));
       const [name, desc] = D.metricText[D.metrics[i]];
       title.textContent = name;
       text.textContent = desc;
-      const others = vals.slice(1).filter(v => v != null);
-      const best = Math.max(...others), who = order.slice(1)[vals.slice(1).indexOf(best)];
-      gap.textContent = others.length ? `PianoLite ${nf(vals[0], 1)} · best prior model ${who} ${nf(best, 1)} · +${nf(vals[0] - best, 1)}` : "";
-      cmp.classList.toggle("pct", i === 7 || i === 8);
     }
-    toggle.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.k); });
+    toggles.forEach(t => t.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.k); }));
     pick(D.metrics.indexOf("On50"));
   }
 
@@ -234,8 +223,8 @@
       set(["Frame", "On50", "On100"].flatMap((_, k) => [v.PianoLite[k], v.V2N[k]]));
       out.textContent = `${D.transfer[test].name} · ${label}`;
       text.textContent = i === 0
-        ? `Trained on PianoVid-R only and applied to ${D.transfer[test].name}, a different piano, room and camera. V2N does not transfer; PianoLite finds ${nf(v.PianoLite[2], 1)} of the onsets within 100 ms.`
-        : `After adapting on ${what}, PianoLite reaches ${nf(v.PianoLite[1], 1)} On50 F1, against ${nf(v.V2N[1], 1)} for V2N with the same data.`;
+        ? `Trained on PianoVid-R, applied to ${D.transfer[test].name} without adaptation: a different piano, room and camera.`
+        : `Both models adapted on ${what}.`;
     }
     range.addEventListener("input", render);
     ticks.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { range.value = b.dataset.i; render(); } });
@@ -243,20 +232,4 @@
     render();
   }
 
-  // ---------- figure 3: what the architecture needs
-  const ab = $("#ab-bars");
-  if (ab) {
-    const rows = [];
-    D.ablation.forEach(([g, vs]) => { rows.push({ group: g }); vs.forEach(v => rows.push({ label: v[0], value: 0, ours: v[0].startsWith("PianoLite") })); });
-    const set = barList(ab, rows, { max: 100 });
-    const toggle = $("#ab-toggle"), text = $("#ab-text");
-    const notes = ["Onset F1 within 50 ms.", "Onset and offset F1 within 50 ms.", "Onset and velocity F1 within 50 ms."];
-    function pick(k) {
-      $$("button", toggle).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.k === k)));
-      set(D.ablation.flatMap(([, vs]) => vs.map(v => v[1 + k])));
-      text.textContent = notes[k];
-    }
-    toggle.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.k); });
-    pick(0);
-  }
 })();

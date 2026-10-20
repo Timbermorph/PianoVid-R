@@ -13,7 +13,7 @@ DATA=Path('/storage/slurm/ljia/dataset/chunked_pianovid_rb')
 rows=list(csv.DictReader(open(DATA/'dataset_r.csv')))
 rolls=RecordingFingerRolls()
 geo=json.load(open(ROOT/'scripts/tools/pianovid_r_key_geometry.json'))['boxes']
-clips=[('hero','Moonlight Sonata','Beethoven · I. Adagio sostenuto','test'),('rhapsody','Hungarian Rhapsody No. 2','Liszt · opening','validation'),('traumerei','Träumerei','Schumann · Kinderszenen','validation'),('train_1','A measured pace','Training set · recorded notes & finger labels','training'),('train_2','A flowing passage','Training set · recorded notes & finger labels','training'),('train_3','A faster passage','Training set · recorded notes & finger labels','training')]
+clips=[('hero','Moonlight Sonata','Beethoven · I. Adagio sostenuto','test'),('rhapsody','Hungarian Rhapsody No. 2','Liszt · opening','validation'),('traumerei','Träumerei','Schumann · Kinderszenen','validation'),('train_1','A measured pace','Training set · recorded notes & finger labels','training'),('train_2','A flowing passage','Training set · recorded notes & finger labels','training'),('train_4','A faster passage','Training set · recorded notes & finger labels','training')]
 manifest=[]
 for tag,title,subtitle,split in clips:
  meta=json.load(open(ROOT/f'website/assets/video/{tag}.json'));start=meta['start'];dur=meta['dur'];rec=meta['recording'];training=split=='training'

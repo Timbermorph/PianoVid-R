@@ -75,7 +75,13 @@ and 25 fps frame mapping. It crops the bottom of each 800 × 144 frame to retain
 | Moonlight Sonata | test | 20 seconds |
 | Hungarian Rhapsody No. 2 | validation | 20 seconds |
 | Träumerei | validation | 20 seconds |
-| Training examples 1–3 | training | 10 seconds each |
+| Training examples (`train_1`, `train_2`, `train_4`) | training | 10 seconds each |
+
+The training clips are H_049 `long/2025-07-28/K2BXBZNC8MCS1XC_1753718542` 230 s (4.2 notes/s),
+H_043 `long/2025-07-28/RP6L4X3U9ZGUJF6_1753700731` 585 s (7.3/s) and H_080
+`long/2025-08-05/8QXKZH2HGMTL4TP_1754391953` 445 s (11.3/s; `train_4`, chosen on 10-20
+to replace the original fast clip, rendered with `website_render_clip.py --labels`).
+The three paces show the range of the dataset.
 
 Finger labels use the same `RecordingFingerRolls` / `gt_finger_for_notes`
 implementation as the original project page. Notes are matched by pitch and

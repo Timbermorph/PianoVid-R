@@ -184,10 +184,7 @@ html.js .rv.d1{transition-delay:.12s}html.js .rv.d2{transition-delay:.24s}
 /* ---- key-aligned strips on the measured key boxes (method figure) ---- */
 .frame-stack img{position:absolute;top:0;max-width:none;height:126%;filter:saturate(.5)}
 .key-strips{position:absolute;inset:0}
-.key-strips i{position:absolute;top:0;height:100%;border:1px solid rgba(23,108,104,.35);border-top:0;border-bottom:0;box-sizing:border-box;transition:background .6s}
-.key-strips i.black{height:52%;border-color:rgba(23,108,104,.5);background:rgba(23,108,104,.08)}
-.key-strips i.on{background:rgba(95,195,184,.45);border-color:var(--teal)}
-.key-strips i.black.on{background:rgba(95,195,184,.75)}
+.key-strips i{position:absolute;top:0;height:100%;border:2px solid var(--teal);border-radius:3px;box-sizing:border-box;background:rgba(95,195,184,.14)}
+.key-strips i.black{height:52%;background:rgba(95,195,184,.34)}
 .token-grid{display:grid;grid-template-columns:repeat(var(--n,25),1fr);gap:4px}
-.token-grid i.on{background:var(--teal);border-color:var(--teal)}
 @media(max-width:640px){.token-grid{gap:2px}.token-grid i{height:18px}}

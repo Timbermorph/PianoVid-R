@@ -9,7 +9,7 @@ const clipInfo = {
   traumerei: ["Träumerei", "Schumann · Kinderszenen"],
   train_1: ["Measured", "Training set · recorded notes and finger labels"],
   train_2: ["Flowing", "Training set · recorded notes and finger labels"],
-  train_3: ["Fast", "Training set · recorded notes and finger labels"]
+  train_4: ["Fast", "Training set · recorded notes and finger labels"]
 };
 const noteName = m => ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][m % 12] + (Math.floor(m / 12) - 1);
 const time = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, "0")}`;
@@ -38,7 +38,7 @@ class Studio {
     this.el = el;
     this.ids = el.dataset.clips.split(",");
     this.training = el.dataset.training === "true";
-    this.focused = mobile.matches;
+    this.focused = false;
     this.fingers = true;
     this.reference = false;
     this.userPaused = reduced.matches;
@@ -55,7 +55,7 @@ class Studio {
         ${this.ids.map((id, i) => `<button data-id="${id}" aria-pressed="${i === 0}"><strong>${clipInfo[id][0]}</strong><span>${clipInfo[id][1]}</span></button>`).join("")}
       </div>
       <div class="studio-controls">
-        <div class="control-group"><span class="control-label">Show</span><button class="pill fingers-button" aria-pressed="true">Fingers</button><button class="pill focus-button" aria-pressed="${this.focused}">Zoom to the played keys</button>${this.training ? "" : '<button class="pill reference-toggle" aria-pressed="false">Reference notes</button>'}</div>
+        <div class="control-group"><span class="control-label">Show</span><button class="pill fingers-button" aria-pressed="true">Fingers</button>${this.training ? "" : '<button class="pill reference-toggle" aria-pressed="false">Reference notes</button>'}</div>
         <div class="control-group audio-seg" role="group" aria-label="Sound source"><span class="control-label">Sound</span>${tracks.map(([k, label]) => `<button class="pill" data-track="${k}" aria-pressed="${k === this.track}">${label}</button>`).join("")}</div>
       </div>
       <div class="video-viewport"><video muted playsinline loop preload="metadata" aria-label="Silent piano performance"></video><svg class="key-overlay" aria-hidden="true"></svg><span class="video-badge">Silent input</span></div>
@@ -100,11 +100,6 @@ class Studio {
     this.playBtn.addEventListener("click", () => {
       if (this.video.paused) { this.userPaused = false; this.selected = null; this.play(); }
       else this.pause(true);
-    });
-    $(".focus-button", this.el).addEventListener("click", e => {
-      this.focused = !this.focused;
-      e.currentTarget.setAttribute("aria-pressed", String(this.focused));
-      this.layoutVideo();
     });
     $(".fingers-button", this.el).addEventListener("click", e => {
       this.fingers = !this.fingers;
@@ -366,17 +361,16 @@ clipData("hero").then(data => {
   img.style.width = `${800 / w * 100}%`;
   img.style.left = `${-left / w * 100}%`;
   const active = data.notes.filter(n => n.on <= t && n.off > t && n.m >= lo && n.m <= hi);
-  const pressed = new Set(active.map(n => n.m));
   const keys = [];
   for (let m = lo; m <= hi; m++) keys.push(m);
   const black = m => [1, 3, 6, 8, 10].includes(m % 12);
   $(".key-strips").innerHTML = keys.map(m => {
     const [a, b] = data.geometry[String(m)];
-    return `<i class="${black(m) ? "black" : ""}${pressed.has(m) ? " on" : ""}" style="left:${(a - left) / w * 100}%;width:${(b - a) / w * 100}%"></i>`;
+    return `<i class="${black(m) ? "black" : ""}" style="left:${(a - left) / w * 100}%;width:${(b - a) / w * 100}%"></i>`;
   }).join("");
   const grid = $(".token-grid");
   grid.style.setProperty("--n", keys.length);
-  grid.innerHTML = Array.from({ length: 3 }, () => keys.map((m, i) => `<i class="${pressed.has(m) ? "on" : ""}" style="--i:${i}"></i>`).join("")).join("");
+  grid.innerHTML = Array.from({ length: 3 }, () => keys.map((m, i) => `<i style="--i:${i}"></i>`).join("")).join("");
   const shown = active.filter(n => n.h === 1).sort((a, b) => b.m - a.m)[0] || active[0];
   if (shown) {
     $("#method-note").textContent = noteName(shown.m);

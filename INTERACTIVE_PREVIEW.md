@@ -1,3 +1,5 @@
+> Historical notes for `interactive-preview`. For this review branch, use [REVIEW_NOTES.md](REVIEW_NOTES.md) and its rebuild commands.
+
 # PianoLite interactive project page
 
 A redesign of the project page, developed on the `interactive-preview` branch.

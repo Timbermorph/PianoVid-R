@@ -5,7 +5,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const mobile = matchMedia("(max-width: 640px)");
 const clipInfo = {
   hero: ["Moonlight Sonata", "Beethoven · I. Adagio sostenuto"],
-  rhapsody: ["Hungarian Rhapsody No. 2", "Liszt · opening"],
+  rhapsody: ["Hungarian Rhapsody No. 2", "Liszt"],
   traumerei: ["Träumerei", "Schumann · Kinderszenen"],
   train_1: ["Easy", ""],
   train_2: ["Medium", ""],
@@ -41,7 +41,7 @@ class Studio {
     this.focused = false;
     this.fingers = true;
     this.reference = false;
-    this.userPaused = reduced.matches;
+    this.userPaused = true;
     this.visible = false;
     this.sound = false;
     this.track = this.training ? "refpedal" : "pred";
@@ -58,7 +58,7 @@ class Studio {
         <div class="control-group"><span class="control-label">Show</span><button class="pill fingers-button" aria-pressed="true">Fingers</button>${this.training ? "" : '<button class="pill reference-toggle" aria-pressed="false">Reference notes</button>'}</div>
         <div class="control-group audio-seg" role="group" aria-label="Sound source"><span class="control-label">Sound</span>${tracks.map(([k, label]) => `<button class="pill" data-track="${k}" aria-pressed="${k === this.track}">${label}</button>`).join("")}</div>
       </div>
-      <div class="video-viewport"><video muted playsinline loop preload="metadata" aria-label="Silent piano performance"></video><svg class="key-overlay" aria-hidden="true"></svg><span class="video-badge">Silent input</span></div>
+      <div class="video-viewport"><video muted playsinline preload="metadata" aria-label="Silent piano performance"></video><svg class="key-overlay" aria-hidden="true"></svg><span class="video-badge">Silent input</span></div>
       <div class="roll-section">
         <div class="roll-top"><span class="eyebrow">${this.training ? "Recorded notes and finger labels" : "Predicted notes"}</span><div class="roll-legend"><span><i class="dot"></i>Left hand</span><span><i class="dot right"></i>Right hand</span><span class="ref-legend" hidden><i class="dot ref"></i>Reference</span></div></div>
         <canvas class="roll" tabindex="0" role="img" aria-label="Interactive piano roll. Click a note to inspect it. Use left and right arrows to move through the performance."></canvas>
@@ -85,6 +85,18 @@ class Studio {
     }, { threshold: .15 });
     this.observer.observe(el);
     new ResizeObserver(() => { this.resize(); this.draw(); }).observe(this.canvas);
+    // Use the displayed video frame's clock, with one source frame of visual
+    // anticipation. Prediction and soundtrack timestamps stay unchanged.
+    this.presentedTime = 0;
+    this.overlayLead = 0.04;
+    if (this.video.requestVideoFrameCallback) {
+      const presented = (_, metadata) => {
+        this.presentedTime = metadata.mediaTime;
+        if (this.visible && this.ready) this.draw();
+        this.video.requestVideoFrameCallback(presented);
+      };
+      this.video.requestVideoFrameCallback(presented);
+    }
     this.lastPaint = 0;
     const frame = now => {
       if (this.visible && this.ready && now - this.lastPaint > 32) {
@@ -142,8 +154,10 @@ class Studio {
       this.draw();
     });
     this.video.addEventListener("seeked", () => {
+      this.presentedTime = this.video.currentTime;
       this.draw();
     });
+    this.video.addEventListener("ended", () => this.pause(true));
     this.video.addEventListener("error", () => { this.readout.textContent = "This clip could not load. Choose another performance or reload."; });
     this.canvas.addEventListener("click", e => {
       if (!this.ready) return;
@@ -178,6 +192,7 @@ class Studio {
       const data = await clipData(id);
       if (token !== this.loadToken) return;
       this.data = data;
+      this.presentedTime = 0;
       this.seek.max = data.duration;
       this.seek.value = 0;
       this.lastOverlay = null;
@@ -187,7 +202,6 @@ class Studio {
       this.layoutVideo();
       this.ready = true;
       this.switchMedia(0, this.visible && !this.userPaused && !document.hidden);
-      this.playBtn.disabled = false;
       this.resize();
       this.draw();
     } catch (e) {
@@ -211,10 +225,13 @@ class Studio {
     const version = this.mediaVersion = (this.mediaVersion || 0) + 1;
     this.video.pause();
     this.seek.disabled = true;
+    this.playBtn.disabled = true;
     this.video.onloadedmetadata = () => {
       if (version !== this.mediaVersion) return;
       this.video.currentTime = position;
+      this.presentedTime = position;
       this.seek.disabled = false;
+      this.playBtn.disabled = false;
       if (resume && this.visible && !document.hidden) this.play();
       this.draw();
     };
@@ -247,6 +264,7 @@ class Studio {
     const pos = clamp(t, 0, this.data.duration - .04);
     this.selected = null;
     this.video.currentTime = pos;
+    this.presentedTime = pos;
     this.seek.value = pos;
     this.draw();
   }
@@ -315,8 +333,12 @@ class Studio {
     this.seek.value = t;
     this.seek.setAttribute("aria-valuetext", `${t.toFixed(1)} of ${this.data.duration} seconds`);
     $(".time-label", this.el).textContent = `${time(t)} / ${time(this.data.duration)}`;
-    const active = this.data.notes.filter(n => n.on <= t && n.off > t);
-    this.drawOverlay(active);
+    const frameTime = this.video.paused ? t : (this.video.requestVideoFrameCallback ? this.presentedTime : t);
+    const active = this.data.notes.filter(n => n.on <= frameTime + this.overlayLead && n.off > frameTime);
+    // At a repeated key, retain the sounding note until the next attack.
+    const latest = new Map();
+    active.forEach(n => { const prev = latest.get(n.m); if (!prev || prev.on < n.on) latest.set(n.m, n); });
+    this.drawOverlay([...latest.values()]);
     this.drawReadout(active);
   }
   drawOverlay(active) {
@@ -349,53 +371,3 @@ document.addEventListener("visibilitychange", () => studios.forEach(s => {
   else if (s.visible && !s.userPaused) s.play();
 }));
 reduced.addEventListener("change", e => { if (e.matches) studios.forEach(s => s.pause(true)); });
-
-// A small, explicit schematic. The animation explains the architecture, not model inference.
-const scene = $(".method-visual");
-// Two octaves of the Moonlight clip at 2.6 s, strips on the measured key boxes, pressed keys highlighted.
-clipData("hero").then(data => {
-  const lo = 46, hi = 70, t = 2.6, pad = 3;
-  const left = data.geometry[String(lo)][0] - pad, right = data.geometry[String(hi)][1] + pad, w = right - left;
-  const stack = $(".frame-stack"), img = $("img", stack);
-  stack.style.aspectRatio = `${w} / 100`;
-  img.style.width = `${800 / w * 100}%`;
-  img.style.left = `${-left / w * 100}%`;
-  const active = data.notes.filter(n => n.on <= t && n.off > t && n.m >= lo && n.m <= hi);
-  const keys = [];
-  for (let m = lo; m <= hi; m++) keys.push(m);
-  const black = m => [1, 3, 6, 8, 10].includes(m % 12);
-  const col = m => { const [a, b] = data.geometry[String(m)]; return `left:${(a - left) / w * 100}%;width:${(b - a) / w * 100}%`; };
-  $(".key-strips").innerHTML = keys.filter(m => !black(m)).map(m => `<i style="${col(m)}"></i>`).join("") + keys.filter(black).map(m => `<i class="black" style="${col(m)}"></i>`).join("");
-  const grid = $(".token-grid");
-  grid.innerHTML = keys.map((m, i) => `<i class="${black(m) ? "black" : ""}" style="${col(m)};--i:${i}"></i>`).join("");
-  $(".token-count").textContent = `${keys.length} keys in view · ${keys.length} tokens`;
-  const shown = active.filter(n => n.h === 1).sort((a, b) => b.m - a.m)[0] || active[0];
-  if (shown) {
-    $("#method-note").textContent = noteName(shown.m);
-    $("#method-finger").textContent = `${shown.h === 0 ? "L" : "R"} · ${shown.f}`;
-  }
-}).catch(() => {});
-const methodText = [
-  ["One token for every key", "Each rectified frame is cut into strips aligned with the piano keys. Every strip becomes one token."],
-  ["Context across keys and time", "Cross-key blocks attend to neighboring keys within a frame; temporal blocks follow each key over successive frames."],
-  ["Two heads, the same features", "One head predicts onset, hold, offset and velocity for every key; the other predicts the finger pressing it."]
-];
-let stage = 0, methodPaused = reduced.matches, methodVisible = false;
-function setStage(i) {
-  stage = i; scene.dataset.stage = String(i);
-  $$(".method-step").forEach((b, j) => { b.classList.toggle("active", i === j); b.setAttribute("aria-pressed", String(i === j)); });
-  $("#method-label").textContent = methodText[i][0];
-  $("#method-description").textContent = methodText[i][1];
-}
-function updateMethodMotion() {
-  scene.classList.toggle("paused", methodPaused || !methodVisible);
-  $("#method-motion").textContent = methodPaused ? "Play animation" : "Pause animation";
-  $("#method-motion").setAttribute("aria-pressed", String(methodPaused));
-}
-$$(".method-step").forEach(b => b.addEventListener("click", () => { methodPaused = true; setStage(Number(b.dataset.step)); updateMethodMotion(); }));
-$("#method-motion").addEventListener("click", () => { methodPaused = !methodPaused; updateMethodMotion(); });
-new IntersectionObserver(([e]) => { methodVisible = e.isIntersecting; updateMethodMotion(); }, { threshold: .25 }).observe(scene);
-setInterval(() => { if (methodVisible && !methodPaused && !document.hidden) setStage((stage + 1) % 3); }, 6000);
-updateMethodMotion();
-
-reduced.addEventListener("change", e => { if (e.matches) { methodPaused = true; updateMethodMotion(); } });

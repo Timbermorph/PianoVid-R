@@ -1,86 +1,44 @@
-# PianoLite and PianoVid-R: A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition
+# PianoLite and PianoVid-R
 
-> Project page of the PianoLite paper (under review, 2026). PianoVid-R is a video dataset of 80 pianists (39.6 hours, 814,554 note onsets) with MIDI recorded by the piano and finger labels derived from the video. PianoLite is a model that predicts the notes played and the fingers playing them from silent video alone, keeping one feature token per piano key throughout the network. On the PianoVid-R test set it reaches 92.6 onset F1 (50 ms), 80.9% finger accuracy and 95.8% hand accuracy.
+A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition.
+Jianzhe Liu, Danqing Chen, Inken Grüner, A. Sophia Koepke.
 
-Authors: Jianzhe Liu (Technical University of Munich, MCML; equal contribution), Danqing Chen (Technical University of Munich, MCML; equal contribution), Inken Grüner (Technical University of Munich), A. Sophia Koepke (Technical University of Munich, MCML, University of Tübingen, Tübingen AI Center).
+Code/weights: https://github.com/Timbermorph/PianoLite
+Dataset: https://huggingface.co/datasets/Timbermorph/PianoVid-R
+Preprint link: pending release; no arXiv ID assigned on this page.
 
-Links: code and model weights https://github.com/Timbermorph/PianoLite · checkpoints https://github.com/Timbermorph/PianoLite/releases/tag/v1.0 · dataset https://huggingface.co/datasets/Timbermorph/PianoVid-R · page https://timbermorph.github.io/PianoLite/
+PianoVid-R: 39.6 hours, 80 pianists, 814,554 piano-recorded note onsets.
+98% of notes have finger labels. Splits share no pianist.
+PianoLite preserves one token per key, with eight cross-key attention blocks
+and three temporal convolution blocks, then separate note and fingering heads.
 
-Status: the paper is under review; the preprint link follows on the project page.
+## PianoVid-R test results (paper Table 2)
 
-## Abstract
+Note recognition F1: matching pitch and onset within 50 ms. F1 balances missed
+and extra notes; values are on a 0–100 scale.
 
-Video recordings of piano playing make it possible to infer both which notes are sounding and which fingers are playing them. We present PianoVid-R, a dataset of video recordings from 80 pianists, paired with synchronized MIDI recorded from the instrument and fingering labels derived from the video, and PianoLite, a model that jointly predicts the notes played and the corresponding fingers from visual information alone. PianoLite preserves key-level features throughout the network, exchanging information across keys and over time, so that the same features serve both predictions. We demonstrate transcription on held-out pianists, transfer to a different piano without retraining, and automatic export of predicted notes and fingers to MusicXML scores.
+| Model | Note F1 |
+|---|---|
+| PianoLite | 92.6 |
+| V2N | 78.4 |
+| S2S | 70.3 |
+| PPAN | 68.4 |
+| V2R | 59.3 |
+| Lee et al. | 26.3 |
 
-## Method
+Finger accuracy: correct hand and finger over all labelled reference onsets,
+independently of note detection. PianoLite: 80.9%; Lee et al.: 47.4%.
 
-Each rectified video frame (800 × 144 pixels, 25 fps) is split into columns aligned with the 88 piano keys, and each key becomes one token. Cross-key blocks apply local attention between neighboring keys within a frame; temporal blocks apply convolution along time for each key. From the same key-level features, the transcription head predicts onset, key hold, offset and MIDI velocity for every key and frame, and the fingering head predicts which finger presses the key. Predicted notes and fingers are exported to MusicXML.
+Three performance demos and three labelled training clips. Predictions are
+precomputed. Sound is synthesized from notes, not microphone audio. Overlay
+onsets anticipate the video by one source frame (40 ms); prediction and audio
+timestamps are unchanged.
 
-## Dataset comparison (paper, Table 1)
+The Moonlight display is edition-aligned: two systems, six bars, rhythm and
+phrasing from Mutopia; predicted pitches and fingers remain unchanged.
+Optional marks distinguish model-note errors, model-finger errors, played-note
+deviations and played-finger differences from explicitly printed fingering.
+A different played fingering is not necessarily a mistake.
 
-| Dataset | Hours | Pianists | Onsets | Label source | Finger labels |
-| --- | --- | --- | --- | --- | --- |
-| PianoYT | 20.7 | 1 | 411,235 | audio | no |
-| PianoMotion10M | 116 | 14 | 2,771,228 | mixed | no |
-| R3 | 31 | 2 | 990,213 | MIDI | no |
-| PianoVAM | 21 | 10 | 527,302 | MIDI | yes |
-| SKY-Piano | 11 | 19 | 226,500 | MIDI | yes |
-| PianoVid-R (ours) | 39.6 | 80 | 814,554 | MIDI | yes |
-
-## Joint transcription and fingering on PianoVid-R (paper, Table 2)
-
-F1 scores for transcription and joint metrics; finger and hand are accuracies over all labeled reference onsets. "+" means the extra requirement (offset, velocity, finger, hand) must also hold. Not reported entries are marked "–".
-
-| Model | Frame | On50 | On100 | +Off50 | +Off100 | +Vel50 | +Vel100 | Finger acc. | Hand acc. | +Finger50 | +Hand50 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S2S (Koepke et al., 2020) | 77.5 | 70.3 | 83.2 | 52.4 | 73.0 | – | – | – | – | – | – |
-| V2R (Su et al., 2020) | 76.6 | 59.3 | 78.6 | 43.4 | 68.2 | – | – | – | – | – | – |
-| PPAN (Zivanovic et al., 2025) | 80.4 | 68.4 | 83.8 | 54.4 | 75.3 | – | – | – | – | – | – |
-| V2N (Kim et al., 2026) | 82.6 | 78.4 | 92.1 | 75.0 | 90.4 | 51.9 | 58.9 | – | – | – | – |
-| Lee et al. (2019) | 52.6 | 26.3 | 59.8 | 13.0 | 51.2 | – | – | 47.4 | 79.8 | 12.1 | 21.5 |
-| PianoLite (ours) | 86.3 | 92.6 | 94.6 | 88.1 | 92.9 | 60.4 | 60.6 | 80.9 | 95.8 | 74.3 | 88.7 |
-
-## Cross-dataset generalization (paper, Table 3)
-
-Models pretrained on PianoVid-R and evaluated on unseen pianos, zero-shot or after adaptation on a subset of PianoVAM. Transcription-only variant of PianoLite. Frame / On50 / On100 F1.
-
-| Adaptation | Test | V2N | PianoLite |
-| --- | --- | --- | --- |
-| none (zero-shot) | PianoVAM | 0.4 / 0.1 / 0.3 | 54.3 / 24.7 / 69.9 |
-| none (zero-shot) | R3s | 2.1 / 0.3 / 1.4 | 39.5 / 9.6 / 58.0 |
-| 5 min of PianoVAM | PianoVAM | 15.5 / 14.9 / 17.1 | 71.4 / 75.9 / 79.0 |
-| 5.7 h of PianoVAM | PianoVAM | 75.8 / 75.1 / 82.6 | 82.7 / 87.8 / 90.8 |
-
-## Ablations on PianoVid-R (paper, Table 4)
-
-Transcription F1 (On50 / +Off50 / +Vel50) for architectural variants.
-
-| Variant | On50 | +Off50 | +Vel50 |
-| --- | --- | --- | --- |
-| Key alignment: grid patches, global pooling | 64.7 | 59.3 | 38.8 |
-| Key alignment: grid patches, learned key map | 85.8 | 78.4 | 53.6 |
-| Key alignment: key-aligned token, without 3 bands | 90.7 | 83.6 | 59.4 |
-| Cross-key: no cross-key blocks | 88.5 | 82.7 | 56.2 |
-| Cross-key: global attention | 92.3 | 87.7 | 60.0 |
-| Cross-key: cross-key convolution | 91.5 | 87.7 | 60.1 |
-| Temporal: no temporal blocks | 91.0 | 85.2 | 57.1 |
-| Temporal: all after the cross-key blocks | 90.3 | 84.1 | 59.0 |
-| Temporal: temporal attention | 90.9 | 86.9 | 59.4 |
-| Cross-key convolution + temporal attention | 91.4 | 87.4 | 60.5 |
-| Full model, transcription only | 92.6 | 88.1 | 60.5 |
-| PianoLite (full model, joint heads) | 92.6 | 88.1 | 60.4 |
-
-## The interactive page
-
-The page shows real PianoLite predictions on three recorded performances (Moonlight Sonata, test split; Hungarian Rhapsody No. 2 and Träumerei, validation split), synchronized with the rectified video, browser-drawn key and finger overlays and a piano roll. Sound is synthesized from predicted notes or from the recorded MIDI; the model receives silent video. Three training-set excerpts show the recorded notes and video-derived finger labels. The Moonlight Sonata excerpt is exported as a MusicXML score with predicted fingering, shown next to the printed edition.
-
-## Citation
-
-```
-@article{liu2026pianolite,
-  title   = {A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition},
-  author  = {Liu, Jianzhe and Chen, Danqing and Gr{\"u}ner, Inken and Koepke, A. Sophia},
-  journal = {arXiv preprint},
-  year    = {2026}
-}
-```
+Printed edition and derived engraving: Stewart Holmes / Mutopia, 2007,
+CC BY-SA 2.5, https://creativecommons.org/licenses/by-sa/2.5/.

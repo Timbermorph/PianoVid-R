@@ -18,8 +18,20 @@ unseen-piano experiment controls are removed. Training examples remain
 Method follows Fig. 1: key-aligned columns, projection, key/time embedding,
 per-key features, `CCTCCTCCTCC`, LayerNorm and two parallel heads. Cross-key
 attention acts across neighboring keys; temporal convolution acts over time.
-The five original input frames are copied into `assets/method/`. This is an
-explanatory animation, not a visualization of live inference.
+The five input frames in `assets/method/` are rectified frames 30–34 of the
+Moonlight demo (800×126), so the demo's measured key bounds apply exactly.
+The SVG rotates the image +90°: hands left, keys right. It shows neighboring
+columns before taking the G♯3 ROI, x=313.30–322.71, from each frame. The
+selected column spans one measured key, rather than a hand-drawn broad band.
+
+The progress slider and previous/next buttons control all 30 steps. There is
+no autoplay, timer, moving packet, or per-cell blinking. The matrices advance
+one whole row per step; the model blocks advance in the paper's order. Only
+the current location is emphasized (both heads at the final step). The row
+sequence is an explanatory view of the tensor, not a claim that inference
+computes keys sequentially. This is a walkthrough of Fig. 1, not live inference.
+On narrow screens, manually changing the step scrolls the diagram horizontally
+to that location. It does not change the page's width or advance the walkthrough.
 
 Results retain Table 2's note-recognition F1 at 50 ms and finger accuracy.
 Missed and extra notes both affect F1. Finger accuracy checks the predicted
@@ -56,12 +68,16 @@ including wrong hands and extra notes. Missed predictions appear as rests;
 reference pitches are not silently inserted into the MusicXML. The MIDI
 download preserves the model's actual onset/offset times.
 
-| Shape, all in one muted color | Meaning |
+| Shape | Meaning |
 |---|---|
 | Circle | Model hand/finger differs from the dataset's played finger label |
 | Underline | Played finger differs from an explicitly printed finger; a different fingering is not necessarily a mistake |
 | Cross | Model missed, extra or incorrect pitch against recorded MIDI |
 | Diamond | Recorded playing differs from the printed note, including omissions |
+
+Model differences use a bold dark-red symbol; differences from the printed
+edition use dark ochre. The remaining notation stays black. The original
+figure link and score difference switch are bordered, prominent controls.
 
 No finger comparison is invented for unmarked or unlabelled notes. Hover a
 mark for details; “Show differences” hides annotations without changing the
@@ -77,6 +93,8 @@ On the research machine with the dataset mounted:
 
 ```sh
 /home/wiss/ljia/micromamba/envs/audeo/bin/python scripts/prepare_review_assets.py
+/home/wiss/ljia/micromamba/envs/audeo/bin/python scripts/prepare_method_frames.py
+python3 scripts/build_method_figure.py
 /home/wiss/ljia/micromamba/envs/sheets/bin/python scripts/render_review_score.py
 /home/wiss/ljia/micromamba/envs/audeo/bin/python scripts/check_score_data.py
 python3 scripts/check_review.py
@@ -88,5 +106,7 @@ checks media, playback, seek, soundtracks, overlays, page order, results,
 score controls, mobile overflow, reduced motion and browser/HTTP errors.
 Screenshots and detailed results remain in ignored `.qa/`. Browser checks
 do not replace a human assessment of the music or key-contact timing.
+For later style/control changes, `python3 scripts/check_review.py --ui-only`
+checks the UI without repeating the already verified media playback sequence.
 
 After approval, deployment to `gh-pages` is a separate release action.

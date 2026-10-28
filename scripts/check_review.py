@@ -17,6 +17,7 @@ import threading
 import time
 import tempfile
 import signal
+import sys
 import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -107,20 +108,23 @@ def annotate(c):
         if not boxes.get(nid, {}).get('note'): missing.append(nid); continue
         b = boxes[nid]['note']; finger = boxes[nid]['finger']
         for k, tag in enumerate(tags):
-            g = ET.SubElement(ann, '{'+ns+'}g', {'class':'diff-mark '+tag['kind'], 'fill':'none', 'stroke':'#526b86', 'stroke-width':'1.3'})
+            color = '#b12738' if tag['kind'].startswith('model-') else '#a65d08'
+            # Verovio sets path/ellipse stroke to currentColor; supply color as
+            # well as stroke so standalone and embedded marks both render it.
+            g = ET.SubElement(ann, '{'+ns+'}g', {'class':'diff-mark '+tag['kind'], 'fill':'none', 'color':color, 'stroke':color, 'stroke-width':'2.8', 'stroke-linecap':'round', 'stroke-linejoin':'round'})
             ET.SubElement(g, '{'+ns+'}title').text = tag['message']
             if tag['kind'] in ('model-finger','played-finger'):
                 assert finger, (nid,tag,'missing rendered fingering')
             if tag['kind'] == 'model-finger' and finger:
-                ET.SubElement(g, '{'+ns+'}ellipse', dict(cx=str(finger['x']+finger['w']/2), cy=str(finger['y']+finger['h']/2), rx=str(finger['w']/2+3), ry=str(finger['h']/2+2), fill='none'))
+                ET.SubElement(g, '{'+ns+'}ellipse', dict(cx=str(finger['x']+finger['w']/2), cy=str(finger['y']+finger['h']/2), rx=str(finger['w']/2+4), ry=str(finger['h']/2+3), fill='none'))
             elif tag['kind'] == 'played-finger' and finger:
-                ET.SubElement(g, '{'+ns+'}path', {'d':f'M{finger["x"]-1} {finger["y"]+finger["h"]+3}h{finger["w"]+2}', 'fill':'none'})
+                ET.SubElement(g, '{'+ns+'}path', {'d':f'M{finger["x"]-2} {finger["y"]+finger["h"]+5}h{finger["w"]+4}', 'fill':'none'})
             elif tag['kind'] == 'model-note':
                 x, y = b['x']+b['w']/2, b['y']-8
-                ET.SubElement(g, '{'+ns+'}path', {'d':f'M{x-3} {y-3}l6 6m-6 0 6-6', 'fill':'none'})
+                ET.SubElement(g, '{'+ns+'}path', {'d':f'M{x-4.5} {y-4.5}l9 9m-9 0 9-9', 'fill':'none'})
             elif tag['kind'] == 'played-note':
                 x, y = b['x']+b['w']/2, b['y']+b['h']+9
-                ET.SubElement(g, '{'+ns+'}path', {'d':f'M{x} {y-4}l4 4-4 4-4-4Z', 'fill':'none'})
+                ET.SubElement(g, '{'+ns+'}path', {'d':f'M{x} {y-5.5}l5.5 5.5-5.5 5.5-5.5-5.5Z', 'fill':'none'})
     assert not missing, missing
     final = ET.tostring(root, encoding='unicode')
     (PAGE / 'assets/hero_score.svg').write_text(final)
@@ -150,6 +154,26 @@ def run(c):
     check('beams and slurs', "document.querySelectorAll('#score-graphic .beam').length>=20 && document.querySelectorAll('#score-graphic .slur').length>=5")
     check('four distinct score markings', "['model-finger','played-finger','model-note','played-note'].every(k=>document.querySelector('#score-graphic .'+k))")
     check('complete six-bar hero', 'studios[0].data.duration===31.44 && Math.abs(studios[0].video.duration-31.44)<.1')
+    check('manual method starts at input', "document.getElementById('flow-progress').value==='0' && document.querySelector('.flow-node.active').dataset.node==='input'")
+    check('no automatic method animation or packets', "!document.querySelector('.method-flow animateMotion,.method-flow animate,.flow-packet,#flow-motion')")
+    c.wait(.7)
+    check('method stays still until input', "document.getElementById('flow-progress').value==='0' && document.querySelectorAll('.flow-node.active').length===1")
+    check('no redundant chart ticks', "!document.querySelector('.result-axis')")
+    # Real keyboard interaction on the native range control.
+    c.js("document.getElementById('flow-progress').focus()")
+    c.call('Input.dispatchKeyEvent',dict(type='keyDown',key='ArrowRight',code='ArrowRight',windowsVirtualKeyCode=39))
+    c.call('Input.dispatchKeyEvent',dict(type='keyUp',key='ArrowRight',code='ArrowRight',windowsVirtualKeyCode=39))
+    check('keyboard advances method', "document.getElementById('flow-progress').value==='1' && document.querySelector('.flow-node.active').dataset.node==='columns'")
+    for index in range(5,10):
+        c.js(f"document.getElementById('flow-progress').value={index};document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
+        check('whole matrix row '+str(index-4), f"document.querySelectorAll('.feature-row.active-row').length===1 && document.querySelector('.feature-row.active-row').dataset.row==='{index-5}' && [...document.querySelector('.feature-row.active-row').children].every(c=>getComputedStyle(c).fill==='rgb(53, 107, 159)')")
+    c.call('Input.dispatchKeyEvent',dict(type='keyDown',key='End',code='End',windowsVirtualKeyCode=35))
+    c.call('Input.dispatchKeyEvent',dict(type='keyUp',key='End',code='End',windowsVirtualKeyCode=35))
+    check('method reaches both prediction heads', "document.getElementById('flow-next').disabled && ['notes','fingers'].every(n=>document.querySelector('[data-node='+n+']').classList.contains('active'))")
+    c.js("document.getElementById('flow-progress').value=0;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
+    c.js('document.activeElement.blur()')
+    check('strong colored difference symbols', "[...document.querySelectorAll('#score-graphic .diff-mark path,#score-graphic .diff-mark ellipse')].every(m=>parseFloat(getComputedStyle(m).strokeWidth)>=2.8 && ['rgb(177, 39, 56)','rgb(166, 93, 8)'].includes(getComputedStyle(m).stroke))")
+    check('prominent reference and differences controls', "parseFloat(getComputedStyle(document.querySelector('.original-figure')).borderTopWidth)>=2 && parseFloat(getComputedStyle(document.querySelector('.difference-switch')).borderTopWidth)>=2")
     for metric in ['notes','fingers']:
         c.js(f'document.querySelector("[data-metric={metric}]").click()')
         check('results '+metric, 'document.querySelectorAll(".result-row").length==='+str(6 if metric=='notes' else 2))
@@ -157,40 +181,46 @@ def run(c):
     c.js('document.getElementById("score-differences").click()')
     check('hide score marks', 'document.getElementById("score-graphic").classList.contains("hide-differences")')
     c.js('document.getElementById("score-differences").click()')
-    for studio_index, tags in [(0,['hero','rhapsody','traumerei']),(1,['train_1','train_2','train_4'])]:
-        for tag in tags:
-            c.js(f'studios[{studio_index}].load("{tag}").then(()=>studios[{studio_index}].el.scrollIntoView({{behavior:"instant",block:"center"}}))');c.wait(.3)
-            c.js(f'new Promise(resolve=>{{let n=0;const timer=setInterval(()=>{{if(!studios[{studio_index}].seek.disabled&&studios[{studio_index}].video.readyState>=1||++n>50){{clearInterval(timer);resolve()}}}},100)}})')
-            c.js(f'studios[{studio_index}].userPaused=false; studios[{studio_index}].play()')
-            c.js(f'new Promise(resolve=>{{let n=0;const timer=setInterval(()=>{{if(studios[{studio_index}].video.readyState>=2||++n>50){{clearInterval(timer);resolve()}}}},100)}})')
-            c.js(f'studios[{studio_index}].pause(true)')
-            check('media '+tag, f'studios[{studio_index}].id==="{tag}" && studios[{studio_index}].video.readyState>=2 && studios[{studio_index}].video.duration>9')
-            c.js(f'studios[{studio_index}].seekTo(2)')
-            c.js(f'new Promise(resolve=>{{let n=0;const timer=setInterval(()=>{{if(!studios[{studio_index}].video.seeking&&Math.abs(studios[{studio_index}].video.currentTime-2)<.01||++n>50){{clearInterval(timer);resolve()}}}},100)}})')
-            c.js(f'studios[{studio_index}].draw()')
-            check('overlay '+tag, f'document.querySelectorAll("#{"main" if studio_index==0 else "dataset"}-studio .key-overlay g").length>0')
-    c.js('studios[0].load("hero").then(()=>document.getElementById("demo").scrollIntoView({behavior:"instant"}))');c.wait(.3)
-    c.js('new Promise(resolve=>{let n=0;const timer=setInterval(()=>{if(!studios[0].seek.disabled||++n>50){clearInterval(timer);resolve()}},100)})')
-    c.js('studios[0].seekTo(1.2)');c.wait(.2)
-    c.js('studios[0].playBtn.click()');c.wait(.7)
-    check('playback advances', 'studios[0].video.currentTime>1.5 && !studios[0].video.paused')
-    check('video frame clock', 'Math.abs(studios[0].presentedTime-studios[0].video.currentTime)<.12')
-    c.js('studios[0].pause(true)')
-    # Exercise every soundtrack while retaining time and paused state.
-    for track in ['ref','refpedal','pred']:
-        c.js(f'document.querySelector("#main-studio [data-track={track}]").click()')
-        c.js('new Promise(resolve=>{let n=0;const timer=setInterval(()=>{if(!studios[0].seek.disabled&&!studios[0].video.seeking||++n>50){clearInterval(timer);resolve()}},100)})')
-        check('soundtrack '+track, f'studios[0].video.src.endsWith("hero-{track}.mp4") && studios[0].video.currentTime>1.5 && studios[0].video.paused')
+    if '--ui-only' not in sys.argv:
+        for studio_index, tags in [(0,['hero','rhapsody','traumerei']),(1,['train_1','train_2','train_4'])]:
+            for tag in tags:
+                c.js(f'studios[{studio_index}].load("{tag}").then(()=>studios[{studio_index}].el.scrollIntoView({{behavior:"instant",block:"center"}}))');c.wait(.3)
+                c.js(f'new Promise(resolve=>{{let n=0;const timer=setInterval(()=>{{if(!studios[{studio_index}].seek.disabled&&studios[{studio_index}].video.readyState>=1||++n>50){{clearInterval(timer);resolve()}}}},100)}})')
+                c.js(f'studios[{studio_index}].userPaused=false; studios[{studio_index}].play()')
+                c.js(f'new Promise(resolve=>{{let n=0;const timer=setInterval(()=>{{if(studios[{studio_index}].video.readyState>=2||++n>50){{clearInterval(timer);resolve()}}}},100)}})')
+                c.js(f'studios[{studio_index}].pause(true)')
+                check('media '+tag, f'studios[{studio_index}].id==="{tag}" && studios[{studio_index}].video.readyState>=2 && studios[{studio_index}].video.duration>9')
+                c.js(f'studios[{studio_index}].seekTo(2)')
+                c.js(f'new Promise(resolve=>{{let n=0;const timer=setInterval(()=>{{if(!studios[{studio_index}].video.seeking&&Math.abs(studios[{studio_index}].video.currentTime-2)<.01||++n>50){{clearInterval(timer);resolve()}}}},100)}})')
+                c.js(f'studios[{studio_index}].draw()')
+                check('overlay '+tag, f'document.querySelectorAll("#{"main" if studio_index==0 else "dataset"}-studio .key-overlay g").length>0')
+        c.js('studios[0].load("hero").then(()=>document.getElementById("demo").scrollIntoView({behavior:"instant"}))');c.wait(.3)
+        c.js('new Promise(resolve=>{let n=0;const timer=setInterval(()=>{if(!studios[0].seek.disabled||++n>50){clearInterval(timer);resolve()}},100)})')
+        c.js('studios[0].seekTo(1.2)');c.wait(.2)
+        c.js('studios[0].playBtn.click()');c.wait(.7)
+        check('playback advances', 'studios[0].video.currentTime>1.5 && !studios[0].video.paused')
+        check('video frame clock', 'Math.abs(studios[0].presentedTime-studios[0].video.currentTime)<.12')
+        c.js('studios[0].pause(true)')
+        # Exercise every soundtrack while retaining time and paused state.
+        for track in ['ref','refpedal','pred']:
+            c.js(f'document.querySelector("#main-studio [data-track={track}]").click()')
+            c.js('new Promise(resolve=>{let n=0;const timer=setInterval(()=>{if(!studios[0].seek.disabled&&!studios[0].video.seeking||++n>50){clearInterval(timer);resolve()}},100)})')
+            check('soundtrack '+track, f'studios[0].video.src.endsWith("hero-{track}.mp4") && studios[0].video.currentTime>1.5 && studios[0].video.paused')
     c.js('window.scrollTo({top:0,behavior:"instant"})');c.wait(.2);c.screenshot('desktop-full', True)
     for section in ['how','dataset','results','score']:
         c.js(f'document.getElementById("{section}").scrollIntoView({{behavior:"instant"}})');c.wait(.3);c.screenshot('desktop-'+section)
+    c.js("document.getElementById('how').scrollIntoView({behavior:'instant'});document.getElementById('flow-progress').value=7;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
+    c.screenshot('desktop-method-row')
     for width in [390,768]:
         c.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=1000,deviceScaleFactor=1,mobile=width<500));c.wait(.3)
         check('no page overflow '+str(width),'document.documentElement.scrollWidth<=innerWidth+1')
+        c.js("document.getElementById('flow-progress').value=29;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
+        check('current method step visible '+str(width),"(()=>{const v=document.querySelector('.method-flow').getBoundingClientRect(),n=document.querySelector('[data-node=notes]').getBoundingClientRect();return n.right>v.left&&n.left<v.right})()")
+        c.js("document.getElementById('flow-progress').value=0;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
         c.js('window.scrollTo({top:0,behavior:"instant"})');c.wait(.2);c.screenshot('mobile-'+str(width), True)
     c.call('Emulation.setEmulatedMedia',dict(features=[dict(name='prefers-reduced-motion',value='reduce')]))
     c.wait(.2)
-    check('reduced motion', 'studios.every(s=>s.video.paused) && document.querySelector(".method-flow").classList.contains("paused")')
+    check('reduced motion', 'studios.every(s=>s.video.paused) && document.querySelector(".method-flow").dataset.mode==="manual"')
     exceptions=[e for e in c.events if e.get('method')=='Runtime.exceptionThrown']
     check('no JavaScript exceptions',json.dumps(len(exceptions))+'===0')
     failed=[e for e in c.events if e.get('method')=='Network.responseReceived' and e['params']['response']['status']>=400]

@@ -36,7 +36,9 @@ timestamps are unchanged.
 
 The Moonlight display is edition-aligned: two systems, six bars, rhythm and
 phrasing from Mutopia; predicted pitches and fingers remain unchanged.
-Optional marks distinguish model-note errors, model-finger errors, played-note
+The method diagram is a manual 30-step walkthrough of one measured key column;
+its feature matrices advance one complete row at a time. There is no autoplay.
+Optional bold symbols distinguish model-note errors, model-finger errors, played-note
 deviations and played-finger differences from explicitly printed fingering.
 A different played fingering is not necessarily a mistake.
 

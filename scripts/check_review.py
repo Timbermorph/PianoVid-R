@@ -131,7 +131,7 @@ def annotate(c):
     html = (PAGE / 'index.html').read_text()
     # Keep direct-file viewing functional: no fetch required for the score.
     import re
-    html = re.sub(r'(<div id="score-graphic" class="score-scroll">).*?(</div></figure>)', lambda m:m[1]+final+m[2], html, flags=re.S)
+    html = re.sub(r'(<div id="score-graphic" class="score-scroll(?: hide-differences)?">).*?(</div></figure>)', lambda m:m[1]+final+m[2], html, flags=re.S)
     (PAGE / 'index.html').write_text(html)
     print('Annotated', len(marks), 'symbols', flush=True)
 
@@ -154,33 +154,44 @@ def run(c):
     check('beams and slurs', "document.querySelectorAll('#score-graphic .beam').length>=20 && document.querySelectorAll('#score-graphic .slur').length>=5")
     check('four distinct score markings', "['model-finger','played-finger','model-note','played-note'].every(k=>document.querySelector('#score-graphic .'+k))")
     check('complete six-bar hero', 'studios[0].data.duration===31.44 && Math.abs(studios[0].video.duration-31.44)<.1')
-    check('manual method starts at input', "document.getElementById('flow-progress').value==='0' && document.querySelector('.flow-node.active').dataset.node==='input'")
-    check('no automatic method animation or packets', "!document.querySelector('.method-flow animateMotion,.method-flow animate,.flow-packet,#flow-motion')")
-    c.wait(.7)
-    check('method stays still until input', "document.getElementById('flow-progress').value==='0' && document.querySelectorAll('.flow-node.active').length===1")
+    check('no original figure or manual controls', "!document.querySelector('.original-figure,#flow-progress,#flow-back,#flow-next,.flow-packet')")
+    check('no named note in method', "!document.getElementById('how').textContent.match(/G♯3|G#3|G-sharp/)")
+    check('multiple measured input columns', "document.querySelectorAll('.key-column-grid').length===88")
+    check('upright enlarged anonymous column', "!!document.querySelector('.enlarged-key svg') && !document.querySelector('.enlarged-key image').hasAttribute('transform')")
     check('no redundant chart ticks', "!document.querySelector('.result-axis')")
-    # Real keyboard interaction on the native range control.
-    c.js("document.getElementById('flow-progress').focus()")
-    c.call('Input.dispatchKeyEvent',dict(type='keyDown',key='ArrowRight',code='ArrowRight',windowsVirtualKeyCode=39))
-    c.call('Input.dispatchKeyEvent',dict(type='keyUp',key='ArrowRight',code='ArrowRight',windowsVirtualKeyCode=39))
-    check('keyboard advances method', "document.getElementById('flow-progress').value==='1' && document.querySelector('.flow-node.active').dataset.node==='columns'")
-    for index in range(5,10):
-        c.js(f"document.getElementById('flow-progress').value={index};document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
-        check('whole matrix row '+str(index-4), f"document.querySelectorAll('.feature-row.active-row').length===1 && document.querySelector('.feature-row.active-row').dataset.row==='{index-5}' && [...document.querySelector('.feature-row.active-row').children].every(c=>getComputedStyle(c).fill==='rgb(53, 107, 159)')")
-    c.call('Input.dispatchKeyEvent',dict(type='keyDown',key='End',code='End',windowsVirtualKeyCode=35))
-    c.call('Input.dispatchKeyEvent',dict(type='keyUp',key='End',code='End',windowsVirtualKeyCode=35))
-    check('method reaches both prediction heads', "document.getElementById('flow-next').disabled && ['notes','fingers'].every(n=>document.querySelector('[data-node='+n+']').classList.contains('active'))")
-    c.js("document.getElementById('flow-progress').value=0;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
-    c.js('document.activeElement.blur()')
+    check('stacked results without switches', "!document.querySelector('.result-switch,[data-metric]') && document.querySelectorAll('#results .result-panel').length===2 && document.getElementById('result-fingers').getBoundingClientRect().top>document.getElementById('result-notes').getBoundingClientRect().bottom")
+    check('both result comparisons rendered', "document.querySelectorAll('#result-notes .result-row').length===6 && document.querySelectorAll('#result-fingers .result-row').length===2")
+    check('dataset variety and speed context', "/varied experience/.test(document.querySelector('.dataset-range').textContent) && /varying difficulty/.test(document.querySelector('.dataset-range').textContent) && [...document.querySelectorAll('#dataset-studio .studio-tabs strong')].map(x=>x.textContent).join(',')==='Slow,Moderate,Fast'")
+    check('score names the piece', "/Beethoven/.test(document.querySelector('#score>.sub').textContent) && /Moonlight Sonata/.test(document.querySelector('#score>.sub').textContent)")
+    check('differences hidden by default', "!document.getElementById('score-differences').checked && document.getElementById('score-graphic').classList.contains('hide-differences') && [...document.querySelectorAll('#score-graphic .diff-mark')].every(g=>getComputedStyle(g).display==='none') && document.querySelector('.score-legend').hidden")
+    c.js('document.getElementById("score-differences").click()')
+    check('difference switch reveals marks', "!document.getElementById('score-graphic').classList.contains('hide-differences') && !document.querySelector('.score-legend').hidden")
     check('strong colored difference symbols', "[...document.querySelectorAll('#score-graphic .diff-mark path,#score-graphic .diff-mark ellipse')].every(m=>parseFloat(getComputedStyle(m).strokeWidth)>=2.8 && ['rgb(177, 39, 56)','rgb(166, 93, 8)'].includes(getComputedStyle(m).stroke))")
-    check('prominent reference and differences controls', "parseFloat(getComputedStyle(document.querySelector('.original-figure')).borderTopWidth)>=2 && parseFloat(getComputedStyle(document.querySelector('.difference-switch')).borderTopWidth)>=2")
-    for metric in ['notes','fingers']:
-        c.js(f'document.querySelector("[data-metric={metric}]").click()')
-        check('results '+metric, 'document.querySelectorAll(".result-row").length==='+str(6 if metric=='notes' else 2))
-    c.js('document.querySelector("[data-metric=notes]").click()')
     c.js('document.getElementById("score-differences").click()')
-    check('hide score marks', 'document.getElementById("score-graphic").classList.contains("hide-differences")')
-    c.js('document.getElementById("score-differences").click()')
+    check('difference switch hides marks again', "document.getElementById('score-graphic').classList.contains('hide-differences')")
+    c.js("document.getElementById('how').scrollIntoView({behavior:'instant'})");c.wait(.4)
+    check('animation starts when visible', "document.querySelector('.method-flow').dataset.running==='true'")
+    c.js("document.getElementById('flow-motion').click()")
+    frozen=c.js("document.querySelector('.method-flow').dataset.phase");c.wait(.7)
+    check('pause control holds the stage', "document.querySelector('.method-flow').dataset.running==='false' && document.querySelector('.method-flow').dataset.phase==="+repr(frozen))
+    c.js("document.getElementById('flow-motion').click()")
+    if '--layout-only' not in sys.argv:
+        seen=[];blocks=set();matrix_checked=False
+        for _ in range(110):
+            state=c.js("(()=>{const f=document.querySelector('.method-flow'),b=f.querySelector('.active-block');return {node:f.dataset.node,block:b?.dataset.block}})()")
+            if not seen or seen[-1]!=state['node']:
+                seen.append(state['node']);print('animation stage',state['node'],flush=True)
+            if state['node']=='blocks' and state.get('block') is not None:blocks.add(int(state['block']))
+            if state['node']=='features' and not matrix_checked:
+                c.wait(1.3)
+                check('whole feature matrix highlights together', "document.querySelectorAll('.feature-matrix.active').length===1 && document.querySelectorAll('.feature-matrix.active .feature-cell').length===45 && new Set([...document.querySelectorAll('.feature-matrix.active .feature-cell:not(.sample-cell)')].map(c=>getComputedStyle(c).fill)).size===1 && !document.querySelector('.active-row')")
+                c.screenshot('desktop-method-matrix');matrix_checked=True
+            if state['node']=='heads':break
+            c.wait(.45)
+        check('left-to-right animation order',json.dumps(seen)+".join(',')==='input,strip,projection,embedding,features,blocks,norm,output-features,heads'")
+        check('all eleven model blocks highlighted',str(len(blocks))+'===11')
+        check('both heads finish together', "['notes','fingers'].every(n=>document.querySelector('[data-node='+n+']').classList.contains('active'))")
+        check('original component palette restored', "document.querySelectorAll('.kind-C').length===8 && document.querySelectorAll('.kind-T').length===3 && getComputedStyle(document.querySelector('.head-shape')).stroke==='rgb(82, 142, 60)' && getComputedStyle(document.querySelector('.projection-shape')).stroke==='rgb(64, 120, 188)'")
     if '--ui-only' not in sys.argv:
         for studio_index, tags in [(0,['hero','rhapsody','traumerei']),(1,['train_1','train_2','train_4'])]:
             for tag in tags:
@@ -209,18 +220,13 @@ def run(c):
     c.js('window.scrollTo({top:0,behavior:"instant"})');c.wait(.2);c.screenshot('desktop-full', True)
     for section in ['how','dataset','results','score']:
         c.js(f'document.getElementById("{section}").scrollIntoView({{behavior:"instant"}})');c.wait(.3);c.screenshot('desktop-'+section)
-    c.js("document.getElementById('how').scrollIntoView({behavior:'instant'});document.getElementById('flow-progress').value=7;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
-    c.screenshot('desktop-method-row')
     for width in [390,768]:
         c.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=1000,deviceScaleFactor=1,mobile=width<500));c.wait(.3)
         check('no page overflow '+str(width),'document.documentElement.scrollWidth<=innerWidth+1')
-        c.js("document.getElementById('flow-progress').value=29;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
-        check('current method step visible '+str(width),"(()=>{const v=document.querySelector('.method-flow').getBoundingClientRect(),n=document.querySelector('[data-node=notes]').getBoundingClientRect();return n.right>v.left&&n.left<v.right})()")
-        c.js("document.getElementById('flow-progress').value=0;document.getElementById('flow-progress').dispatchEvent(new Event('input'))")
         c.js('window.scrollTo({top:0,behavior:"instant"})');c.wait(.2);c.screenshot('mobile-'+str(width), True)
     c.call('Emulation.setEmulatedMedia',dict(features=[dict(name='prefers-reduced-motion',value='reduce')]))
     c.wait(.2)
-    check('reduced motion', 'studios.every(s=>s.video.paused) && document.querySelector(".method-flow").dataset.mode==="manual"')
+    check('reduced motion', 'studios.every(s=>s.video.paused) && document.querySelector(".method-flow").dataset.running==="false"')
     exceptions=[e for e in c.events if e.get('method')=='Runtime.exceptionThrown']
     check('no JavaScript exceptions',json.dumps(len(exceptions))+'===0')
     failed=[e for e in c.events if e.get('method')=='Network.responseReceived' and e['params']['response']['status']>=400]

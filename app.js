@@ -7,8 +7,8 @@ const clipInfo = {
   hero: ["Moonlight Sonata", "Beethoven · I. Adagio sostenuto"],
   rhapsody: ["Hungarian Rhapsody No. 2", "Liszt"],
   traumerei: ["Träumerei", "Schumann · Kinderszenen"],
-  train_1: ["Easy", ""],
-  train_2: ["Medium", ""],
+  train_1: ["Slow", ""],
+  train_2: ["Moderate", ""],
   train_4: ["Fast", ""]
 };
 const noteName = m => ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][m % 12] + (Math.floor(m / 12) - 1);

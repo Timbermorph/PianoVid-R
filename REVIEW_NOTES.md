@@ -13,27 +13,33 @@ The included preview server supports byte ranges for video seeking.
 Order: performances, abstract, method, dataset, results, scores, citation.
 The take-away cards, numbered chapter subtitles, generalization section and
 unseen-piano experiment controls are removed. Training examples remain
-`train_1`, `train_2`, `train_4` (Easy, Medium, Fast).
+`train_1`, `train_2`, `train_4` (Slow, Moderate, Fast). The dataset introduction
+connects the range of pianist experience and musical difficulty to these clips.
 
 Method follows Fig. 1: key-aligned columns, projection, key/time embedding,
 per-key features, `CCTCCTCCTCC`, LayerNorm and two parallel heads. Cross-key
 attention acts across neighboring keys; temporal convolution acts over time.
 The five input frames in `assets/method/` are rectified frames 30–34 of the
 Moonlight demo (800×126), so the demo's measured key bounds apply exactly.
-The SVG rotates the image +90°: hands left, keys right. It shows neighboring
-columns before taking the G♯3 ROI, x=313.30–322.71, from each frame. The
-selected column spans one measured key, rather than a hand-drawn broad band.
+The SVG rotates the image +90°: hands left, keys right. It outlines all 88
+measured key columns, then enlarges an anonymous representative column upright.
+There is no pitch label or separate note demo. The measured example ROI is
+x=313.30–322.71; it spans one key, rather than a hand-drawn broad band.
 
-The progress slider and previous/next buttons control all 30 steps. There is
-no autoplay, timer, moving packet, or per-cell blinking. The matrices advance
-one whole row per step; the model blocks advance in the paper's order. Only
-the current location is emphasized (both heads at the final step). The row
-sequence is an explanatory view of the tensor, not a claim that inference
-computes keys sequentially. This is a walkthrough of Fig. 1, not live inference.
-On narrow screens, manually changing the step scrolls the diagram horizontally
-to that location. It does not change the page's width or advance the walkthrough.
+The method loops slowly from left to right in about 37 seconds while visible.
+It highlights input, extracted column, projection, embedding, the full feature
+matrix, the 11 interleaved blocks, normalization, the output matrix and both
+heads. Each matrix highlights as a whole, with no row/column stepping or
+moving blue packet. The extracted column appears gradually. A pause button
+allows inspection; animation stops off screen, in a hidden tab, or under
+reduced-motion preferences. The original figure link and progress controls
+are removed. The blue projection/matrices, teal and orange C/T components,
+perspective blocks, and green heads follow Fig. 1 without its outer panels.
+The sequence is an explanatory schematic, not live inference.
 
 Results retain Table 2's note-recognition F1 at 50 ms and finger accuracy.
+Both comparisons are displayed together, vertically stacked, with no metric
+buttons or redundant 0/50/100 chart ticks.
 Missed and extra notes both affect F1. Finger accuracy checks the predicted
 hand/finger directly at every labelled reference onset, independently of
 whether the transcription head detects that onset.
@@ -80,8 +86,10 @@ edition use dark ochre. The remaining notation stays black. The original
 figure link and score difference switch are bordered, prominent controls.
 
 No finger comparison is invented for unmarked or unlabelled notes. Hover a
-mark for details; “Show differences” hides annotations without changing the
-notation. Alignment metadata is in `assets/hero_score_review.json`.
+mark for details. Differences and the legend are hidden by default; “Show
+differences” reveals them without changing the notation. The section explicitly
+names Beethoven's Moonlight Sonata, first movement, bars 1–6. Alignment metadata
+is in `assets/hero_score_review.json`.
 
 Printed edition and derived engraving: Stewart Holmes / Mutopia (2007), item
 `Mutopia-2007/02/11-276`, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/).
@@ -108,5 +116,7 @@ Screenshots and detailed results remain in ignored `.qa/`. Browser checks
 do not replace a human assessment of the music or key-contact timing.
 For later style/control changes, `python3 scripts/check_review.py --ui-only`
 checks the UI without repeating the already verified media playback sequence.
+For final spacing or crop adjustments, add `--layout-only` to skip the full
+37-second animation-cycle check while keeping the static UI and pause checks.
 
 After approval, deployment to `gh-pages` is a separate release action.

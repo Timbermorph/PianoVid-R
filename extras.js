@@ -1,68 +1,59 @@
 "use strict";
 (() => {
-  const metrics = {
-    notes: {text: "Correct pitch, starting within 0.05 seconds of the recorded note. The score accounts for missed and extra notes.",unit:"Note recognition (F1) · PianoVid-R test set", rows:[["PianoLite",92.6],["V2N",78.4],["PPAN",68.4],["S2S",70.3],["V2R",59.3],["Lee et al.",26.3]]},
-    fingers: {text:"Correct hand and finger, checked at each labelled note start.",unit:"Correct finger (%) · PianoVid-R test set",rows:[["PianoLite",80.9],["Lee et al.",47.4]]}
-  };
-  const buttons=[...document.querySelectorAll('[data-metric]')];
-  function result(key){
-    const m=metrics[key];
-    document.getElementById('result-explanation').textContent=m.text;
-    document.getElementById('result-unit').textContent=m.unit;
-    document.getElementById('result-bars').innerHTML=m.rows.slice().sort((a,b)=>b[1]-a[1]).map(([name,v])=>`<div class="result-row ${name==='PianoLite'?'ours':''}" aria-label="${name}: ${v}"><span>${name}</span><span class="result-track"><i style="width:${v}%"></i></span><span class="result-value">${v.toFixed(1)}</span></div>`).join('');
-    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===key)));
-  }
-  buttons.forEach(b=>b.addEventListener('click',()=>result(b.dataset.metric)));result('notes');
-  const flow=document.querySelector('.method-flow');
-  const progress=document.getElementById('flow-progress');
-  const back=document.getElementById('flow-back'), next=document.getElementById('flow-next');
-  const status=document.getElementById('flow-stage');
-  const steps=[
-    {node:'input',label:'Input video'},
-    {node:'columns',label:'Key columns'},
-    {node:'strip',label:'G♯3 across five frames'},
-    {node:'projection',label:'Projection'},
-    {node:'embedding',label:'Key + time embedding'},
-    ...Array.from({length:5},(_,row)=>({node:'features',row,label:`Key features · row ${row+1}`})),
-    ...[...'CCTCCTCCTCC'].map((kind,block)=>({node:'blocks',block,kind,label:`${kind==='C'?'Cross-key':'Temporal'} block · ${block+1} / 11`})),
-    {node:'norm',label:'LayerNorm'},
-    ...Array.from({length:5},(_,row)=>({node:'output-features',row,label:`Output features · row ${row+1}`})),
-    {node:'notes',label:'Note predictions'},
-    {node:'fingers',label:'Finger predictions'},
-    {node:'heads',label:'Notes and fingers'}
+  const flow=document.querySelector('.method-flow'), motion=document.getElementById('flow-motion');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const stages=[
+    {node:'input',duration:3600},
+    {node:'strip',duration:3600},
+    {node:'projection',duration:2800},
+    {node:'embedding',duration:2800},
+    {node:'features',duration:3600},
+    ...[...'CCTCCTCCTCC'].map((kind,block)=>({node:'blocks',kind,block,duration:850})),
+    {node:'norm',duration:2800},
+    {node:'output-features',duration:3600},
+    {node:'heads',duration:4500}
   ];
-  flow.dataset.mode='manual';
-  progress.max=String(steps.length-1);
+  const total=stages.reduce((t,s)=>t+s.duration,0);
+  let elapsed=0, last=null, phase=-1, visible=false, userPaused=false;
+  flow.dataset.mode='animated';
   function paint(){
-    const index=Math.max(0,Math.min(steps.length-1,Number(progress.value))), step=steps[index];
-    progress.value=String(index);
-    progress.style.setProperty('--progress',`${index/(steps.length-1)*100}%`);
-    progress.setAttribute('aria-valuetext',`${index+1} of ${steps.length}: ${step.label}`);
-    status.textContent=step.label;
-    flow.dataset.step=String(index);
-    flow.dataset.blockKind=step.kind||'';
+    let t=elapsed,index=0;
+    while(index<stages.length-1&&t>=stages[index].duration)t-=stages[index++].duration;
+    if(index===phase)return;
+    phase=index;
+    const step=stages[index];
+    flow.dataset.phase=String(index);flow.dataset.node=step.node;flow.dataset.blockKind=step.kind||'';
+    flow.classList.toggle('column-revealed',index>0);
     flow.querySelectorAll('[data-node]').forEach(n=>{
-      const current=step.node===n.dataset.node||(step.node==='heads'&&['notes','fingers'].includes(n.dataset.node));
-      n.classList.toggle('active',current);
-      n.querySelectorAll('.feature-row').forEach(row=>row.classList.toggle('active-row',current&&Number(row.dataset.row)===step.row));
-      n.querySelectorAll('.model-block').forEach(block=>block.classList.toggle('active-block',current&&Number(block.dataset.block)===step.block));
+      const active=n.dataset.node===step.node||(step.node==='heads'&&['notes','fingers'].includes(n.dataset.node));
+      n.classList.toggle('active',active);
+      n.querySelectorAll('.model-block').forEach(b=>b.classList.toggle('active-block',active&&Number(b.dataset.block)===step.block));
     });
-    back.disabled=index===0;next.disabled=index===steps.length-1;
-    // On narrow screens, a reader's step change also brings that location
-    // into view. The diagram never advances or scrolls on its own.
-    if(flow.scrollWidth>flow.clientWidth){
-      const target=flow.querySelector('.active-block')||flow.querySelector('.active-row')||flow.querySelector('.flow-node.active');
-      const box=target.getBoundingClientRect(), viewport=flow.getBoundingClientRect();
-      flow.scrollLeft+=box.left+box.width/2-viewport.left-viewport.width/2;
-    }
   }
-  progress.addEventListener('input',paint);
-  back.addEventListener('click',()=>{progress.value=String(Number(progress.value)-1);paint()});
-  next.addEventListener('click',()=>{progress.value=String(Number(progress.value)+1);paint()});
-  paint();
+  function sync(){
+    const paused=userPaused||reduce.matches;
+    flow.dataset.running=String(visible&&!paused&&!document.hidden);
+    flow.classList.toggle('paused',paused);
+    motion.textContent=paused?'Play animation':'Pause animation';
+    motion.setAttribute('aria-pressed',String(paused));motion.disabled=reduce.matches;
+    last=null;
+  }
+  motion.addEventListener('click',()=>{userPaused=!userPaused;sync()});
+  reduce.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.18}).observe(flow);
+  function frame(now){
+    if(flow.dataset.running==='true'){
+      if(last!==null)elapsed=(elapsed+Math.min(now-last,100))%total;
+      last=now;paint();
+    }else last=null;
+    requestAnimationFrame(frame);
+  }
+  paint();sync();requestAnimationFrame(frame);
   const check=document.getElementById('score-differences'), graphic=document.getElementById('score-graphic');
   function toggle(){graphic.classList.toggle('hide-differences',!check.checked);document.querySelector('.score-legend').hidden=!check.checked}
   check.addEventListener('change',toggle);
+  toggle();
   // Inline only this local SVG so differences can be hidden without changing the notation.
   if (!graphic.querySelector('svg')) fetch('assets/hero_score.svg').then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(text=>{
     const doc=new DOMParser().parseFromString(text,'image/svg+xml');const root=doc.documentElement;

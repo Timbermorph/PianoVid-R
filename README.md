@@ -1,15 +1,9 @@
-# PianoLite · PianoVid-R project page
+# PianoLite · PianoVid-R
 
-Academic review version on `academic-review`. The `gh-pages` and
-`interactive-preview` branches are retained unchanged; this branch is not deployed.
+Project page for *A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition*.
 
-Open `index.html`, or run `python3 scripts/preview.py` in this folder.
-See [REVIEW_NOTES.md](REVIEW_NOTES.md) for changes, provenance, rendering,
-score comparison conventions and browser checks.
+Open `index.html`, or run `python3 scripts/preview.py`.
 
-[Code and weights](https://github.com/Timbermorph/PianoLite) ·
-[PianoVid-R](https://huggingface.co/datasets/Timbermorph/PianoVid-R).
+[Code and weights](https://github.com/Timbermorph/PianoLite) · [Dataset](https://huggingface.co/datasets/Timbermorph/PianoVid-R)
 
-Printed score and derived comparison engraving: Stewart Holmes / Mutopia (2007),
-[CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/).
-Dataset video examples are shared with the pianists' consent for release.
+Score edition and adapted engraving: Stewart Holmes / Mutopia (2007), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/).

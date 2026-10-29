@@ -1,7 +1,7 @@
-"""Rebuild review clips from the existing recording/prediction exports.
+"""Rebuild the page clips from the recorded data and prediction exports.
 
 Run in the research machine's audeo environment. Never writes to the dataset
-or either previous website. Notes remain on the recording's published clock;
+or any other checkout. Notes remain on the recording's published clock;
 the browser's separate 40 ms visual anticipation does not change MIDI/audio.
 """
 import argparse
@@ -39,7 +39,7 @@ def command(args):
 
 
 def rebuild(tag, index, fingers):
-    original = json.loads((ROOT / f'website/assets/video/{tag}.json').read_text())
+    original = json.loads((PAGE / 'scripts/clip_sources.json').read_text())[tag]
     start, end = WINDOWS[tag]
     duration = round(end - start, 2)
     rec = original['recording']

@@ -1,0 +1,50 @@
+{
+  "hero": {
+    "recording": "medium/2025-08-11/SL9NT3KYMF58T6M_1754899601",
+    "start": 12.16,
+    "duration": 31.44,
+    "split": "test",
+    "predictions": "outputs/pianolite/pianovid_r/joint_localattn2_aug3_finger20_st/finger_notes_paper/notes/medium__2025-08-11__SL9NT3KYMF58T6M_1754899601.csv",
+    "labels": false
+  },
+  "rhapsody": {
+    "recording": "short/2025-07-28/C5BSDD8FNSTT1TM_1753721004",
+    "start": 427.52,
+    "duration": 19.48,
+    "split": "validation",
+    "predictions": "outputs/pianolite/pianovid_r/joint_localattn2_aug3_finger20_st/finger_notes_val/notes/short__2025-07-28__C5BSDD8FNSTT1TM_1753721004.csv",
+    "labels": false
+  },
+  "traumerei": {
+    "recording": "medium/2025-07-31/7E8AEJFF02TKESN_1753970465",
+    "start": 918.0,
+    "duration": 20.0,
+    "split": "validation",
+    "predictions": "outputs/pianolite/pianovid_r/joint_localattn2_aug3_finger20_st/finger_notes_val/notes/medium__2025-07-31__7E8AEJFF02TKESN_1753970465.csv",
+    "labels": false
+  },
+  "train_1": {
+    "recording": "long/2025-07-28/K2BXBZNC8MCS1XC_1753718542",
+    "start": 230.0,
+    "duration": 10.0,
+    "split": "training",
+    "predictions": null,
+    "labels": true
+  },
+  "train_2": {
+    "recording": "long/2025-07-28/RP6L4X3U9ZGUJF6_1753700731",
+    "start": 585.0,
+    "duration": 10.0,
+    "split": "training",
+    "predictions": null,
+    "labels": true
+  },
+  "train_4": {
+    "recording": "long/2025-08-05/8QXKZH2HGMTL4TP_1754391953",
+    "start": 445.0,
+    "duration": 10.0,
+    "split": "training",
+    "predictions": null,
+    "labels": true
+  }
+}

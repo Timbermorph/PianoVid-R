@@ -60,7 +60,7 @@
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.18}).observe(flow);
   function frame(now){
     if(flow.dataset.running==='true'){
-      if(last!==null)elapsed=Math.min(total,elapsed+Math.min(now-last,100));
+      if(last!==null)elapsed=Math.min(total,elapsed+2*Math.min(now-last,100));
       last=now;paint();
       if(elapsed>=total){completed=true;sync()}
     }else last=null;

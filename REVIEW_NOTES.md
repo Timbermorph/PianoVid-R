@@ -28,7 +28,7 @@ column is x=564.02–579.80. Only the magnified illustration crops to keybed row
 2–102, and display width/height preserve that crop's natural ratio. This does
 not alter model input or predictions. There is no pitch label or note demo.
 
-Initially only the keyboard appears. A roughly 17-second sequence adds all
+Initially only the keyboard appears. A roughly 8-second sequence adds all
 88 measured columns, the enlarged key, projection, embedding, the full token
 matrix, the 11 blocks one at a time, normalization, the output matrix and both
 heads. Existing parts remain visible, while unreached parts and their connecting

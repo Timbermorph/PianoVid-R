@@ -108,7 +108,7 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;curso
 .method-flow text{font:20px Arial,sans-serif;fill:#363c45}
 .method-flow .axis{font-size:17px}
 .method-flow .norm{font-size:19px;font-weight:600}
-.method-flow .flow-node,.method-flow .reveal-part,.method-flow .flow-wire{opacity:0;visibility:hidden;transition:opacity .4s ease,transform .4s ease}
+.method-flow .flow-node,.method-flow .reveal-part,.method-flow .flow-wire{opacity:0;visibility:hidden;transition:opacity .2s ease,transform .2s ease}
 .method-flow .flow-node.revealed,.method-flow .reveal-part.revealed,.method-flow .flow-wire.revealed{opacity:1;visibility:visible}
 .method-flow [data-node=input]{opacity:1;visibility:visible}
 .method-flow .key-column-grid{fill:#3d75bb;fill-opacity:.035;stroke:#326cae;stroke-width:.85;stroke-opacity:.9}
@@ -120,7 +120,7 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;curso
 .method-flow .projection-shape,.method-flow .embedding-plus{fill:#fff;stroke:#4078bc;stroke-width:2}
 .method-flow .embedding-plus+text{fill:#4078bc;font-weight:600}
 .method-flow .active .projection-shape,.method-flow .active .embedding-plus{stroke-width:4;fill:#e8f1ff}
-.method-flow .feature-cell{fill:#e3e9f2;transition:fill .35s ease}
+.method-flow .feature-cell{fill:#e3e9f2;transition:fill .175s ease}
 .method-flow .feature-cell.sample-cell{fill:#779bcd}
 .method-flow .feature-matrix.active .feature-cell{fill:#81a9de}
 .method-flow .feature-matrix.active .feature-cell.sample-cell{fill:#2864ae}
@@ -133,7 +133,7 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;curso
 .method-flow .kind-T .block-front{fill:#ffedce}
 .method-flow .kind-T .block-top{fill:#fff4e1}
 .method-flow .kind-T .block-side{fill:#ffd79d}
-.method-flow .model-block path{transition:fill .25s ease,stroke-width .25s ease}
+.method-flow .model-block path{transition:fill .125s ease,stroke-width .125s ease}
 .method-flow .active-block.kind-C .block-front{fill:#35b59d;stroke-width:3}
 .method-flow .active-block.kind-T .block-front{fill:#f5a52b;stroke-width:3}
 .method-flow .operator-title{font-size:21px;font-weight:600}

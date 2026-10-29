@@ -37,7 +37,7 @@ timestamps are unchanged.
 The Moonlight display is edition-aligned: two systems, six bars, rhythm and
 phrasing from Mutopia; predicted pitches and fingers remain unchanged.
 The method diagram builds the Fig. 1 pipeline from left to right in about
-17 seconds. Initially only the keyboard is visible; columns, an upright complete
+8 seconds. Initially only the keyboard is visible; columns, an upright complete
 key, projection, embedding, tokens and successive model layers appear in order.
 Parts accumulate, matrices highlight together, and the original component
 colors are retained. It plays once, then stays complete; Replay restarts it.

@@ -1,21 +1,25 @@
 "use strict";
 (() => {
-  const flow=document.querySelector('.method-flow'), motion=document.getElementById('flow-motion');
+  const flow=document.querySelector('.method-flow'), replay=document.getElementById('flow-motion');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const stages=[
-    {node:'input',duration:3600},
-    {node:'strip',duration:3600},
-    {node:'projection',duration:2800},
-    {node:'embedding',duration:2800},
-    {node:'features',duration:3600},
-    ...[...'CCTCCTCCTCC'].map((kind,block)=>({node:'blocks',kind,block,duration:850})),
-    {node:'norm',duration:2800},
-    {node:'output-features',duration:3600},
-    {node:'heads',duration:4500}
+    {node:'input',duration:1100},
+    {node:'grid',duration:1300},
+    {node:'strip',duration:1400},
+    {node:'projection',duration:1000},
+    {node:'embedding',duration:1000},
+    {node:'features',duration:1400},
+    ...[...'CCTCCTCCTCC'].map((kind,block)=>({node:'blocks',kind,block,duration:500})),
+    {node:'norm',duration:1000},
+    {node:'output-features',duration:1300},
+    {node:'heads',duration:1600}
   ];
   const total=stages.reduce((t,s)=>t+s.duration,0);
-  let elapsed=0, last=null, phase=-1, visible=false, userPaused=false;
-  flow.dataset.mode='animated';
+  const first=node=>stages.findIndex(s=>s.node===node);
+  const revealAt={...Object.fromEntries(stages.map(s=>[s.node,first(s.node)])),C:first('blocks'),T:stages.findIndex(s=>s.kind==='T')};
+  let elapsed=reduce.matches?total:0,last=null,phase=-1,visible=false,completed=reduce.matches;
+  flow.dataset.mode='progressive';
+  replay.setAttribute('aria-label','Replay method animation');
   function paint(){
     let t=elapsed,index=0;
     while(index<stages.length-1&&t>=stages[index].duration)t-=stages[index++].duration;
@@ -23,29 +27,42 @@
     phase=index;
     const step=stages[index];
     flow.dataset.phase=String(index);flow.dataset.node=step.node;flow.dataset.blockKind=step.kind||'';
-    flow.classList.toggle('column-revealed',index>0);
     flow.querySelectorAll('[data-node]').forEach(n=>{
-      const active=n.dataset.node===step.node||(step.node==='heads'&&['notes','fingers'].includes(n.dataset.node));
-      n.classList.toggle('active',active);
-      n.querySelectorAll('.model-block').forEach(b=>b.classList.toggle('active-block',active&&Number(b.dataset.block)===step.block));
+      const key=['notes','fingers'].includes(n.dataset.node)?'heads':n.dataset.node;
+      n.classList.toggle('revealed',index>=revealAt[key]);
+      n.classList.toggle('active',key===step.node||(key==='input'&&step.node==='grid'));
+    });
+    flow.querySelectorAll('[data-reveal]').forEach(n=>{
+      n.classList.toggle('revealed',index>=revealAt[n.dataset.reveal]);
+      n.classList.toggle('active',n.dataset.reveal===step.node);
+    });
+    flow.querySelectorAll('.model-block').forEach(n=>{
+      n.classList.toggle('revealed',index>=first('blocks')+Number(n.dataset.block));
+      n.classList.toggle('active-block',step.node==='blocks'&&Number(n.dataset.block)===step.block);
     });
   }
   function sync(){
-    const paused=userPaused||reduce.matches;
-    flow.dataset.running=String(visible&&!paused&&!document.hidden);
-    flow.classList.toggle('paused',paused);
-    motion.textContent=paused?'Play animation':'Pause animation';
-    motion.setAttribute('aria-pressed',String(paused));motion.disabled=reduce.matches;
-    last=null;
+    flow.dataset.completed=String(completed);
+    flow.dataset.running=String(visible&&!completed&&!reduce.matches&&!document.hidden);
+    replay.disabled=reduce.matches;last=null;
   }
-  motion.addEventListener('click',()=>{userPaused=!userPaused;sync()});
-  reduce.addEventListener('change',sync);
+  function reset(){
+    elapsed=0;phase=-1;completed=false;last=null;
+    flow.scrollLeft=0;paint();sync();
+  }
+  replay.addEventListener('click',()=>{
+    reset();flow.scrollIntoView({block:'center',behavior:'smooth'});
+  });
+  reduce.addEventListener('change',()=>{
+    if(reduce.matches){elapsed=total;phase=-1;completed=true;paint();sync()}else reset();
+  });
   document.addEventListener('visibilitychange',sync);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.18}).observe(flow);
   function frame(now){
     if(flow.dataset.running==='true'){
-      if(last!==null)elapsed=(elapsed+Math.min(now-last,100))%total;
+      if(last!==null)elapsed=Math.min(total,elapsed+Math.min(now-last,100));
       last=now;paint();
+      if(elapsed>=total){completed=true;sync()}
     }else last=null;
     requestAnimationFrame(frame);
   }

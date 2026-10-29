@@ -36,9 +36,12 @@ timestamps are unchanged.
 
 The Moonlight display is edition-aligned: two systems, six bars, rhythm and
 phrasing from Mutopia; predicted pitches and fingers remain unchanged.
-The method diagram slowly animates the Fig. 1 information flow from left to
-right, with an anonymous upright key column, whole-matrix highlighting, and
-the original component colors. It pauses off screen or for reduced motion.
+The method diagram builds the Fig. 1 pipeline from left to right in about
+17 seconds. Initially only the keyboard is visible; columns, an upright complete
+key, projection, embedding, tokens and successive model layers appear in order.
+Parts accumulate, matrices highlight together, and the original component
+colors are retained. It plays once, then stays complete; Replay restarts it.
+Reduced motion shows the complete static diagram.
 Both result comparisons are visible in a vertical stack. The Moonlight Sonata
 score's difference symbols are hidden by default and can be enabled explicitly.
 Optional bold symbols distinguish model-note errors, model-finger errors, played-note

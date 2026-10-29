@@ -5,18 +5,23 @@ import re
 
 PAGE=Path(__file__).resolve().parents[1]
 geometry=json.loads((PAGE/'assets/hero.json').read_text())['geometry']
-left,right=geometry['56']  # An anonymous representative measured column.
-band_y=85+left/800*420
-band_h=(right-left)/800*420
+left,right=geometry['84']  # An unobstructed white key; no pitch label is shown.
+input_x,input_y,input_w,input_h=25,45,76,484
+band_y=input_y+left/800*input_h
+band_h=(right-left)/800*input_h
+crop_top,crop_bottom=2,102  # Magnify the complete keybed, without the wrist area.
+column_w=32
+column_h=column_w*(crop_bottom-crop_top)/(right-left)
+column_x,column_y=164,285-column_h/2
 parts=['''<svg viewBox="0 0 1530 590" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
 <title id="flow-title">PianoLite information flow</title>
 <desc id="flow-desc">Key-aligned columns are projected and combined with key and time embeddings. Cross-key attention and temporal convolution preserve key-level features. Layer normalization precedes parallel transcription and fingering heads.</desc>
 <defs><marker id="method-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10" fill="#4d5663"/></marker></defs>
 <g class="flow-wires" fill="none" stroke="#626d7c" stroke-width="1.8" marker-end="url(#method-arrow)">
-<path d="M195 285H230"/><path d="M297 285H320"/><path d="M337 369V303"/><path d="M354 285H393"/>
-<path d="M510 285H553"/><path d="M827 285H862"/><path d="M970 285H1000"/>
-<path d="M1122 285H1154V157H1186"/><path d="M1154 285V418H1186"/>
-<path d="M1318 157H1354"/><path d="M1318 418H1354"/>
+<path class="flow-wire" data-reveal="projection" d="M202 285H230"/><path class="flow-wire" data-reveal="embedding" d="M297 285H320"/><path class="flow-wire" data-reveal="embedding" d="M337 369V303"/><path class="flow-wire" data-reveal="features" d="M354 285H393"/>
+<path class="flow-wire" data-reveal="blocks" d="M510 285H553"/><path class="flow-wire" data-reveal="norm" d="M827 285H862"/><path class="flow-wire" data-reveal="output-features" d="M970 285H1000"/>
+<path class="flow-wire" data-reveal="heads" d="M1122 285H1154V157H1186"/><path class="flow-wire" data-reveal="heads" d="M1154 285V418H1186"/>
+<path class="flow-wire" data-reveal="heads" d="M1318 157H1354"/><path class="flow-wire" data-reveal="heads" d="M1318 418H1354"/>
 </g>''']
 
 
@@ -26,12 +31,13 @@ def text(x,y,label,cls='',anchor='middle'):
 
 parts.append('<g class="flow-node" data-node="input">')
 for frame in range(5,0,-1):
-    parts.append(f'<svg x="{35+(frame-1)*5}" y="{85-(frame-1)*5}" width="66" height="420" viewBox="0 0 126 800" preserveAspectRatio="none"><image href="assets/method/frame-{frame}.png" width="800" height="126" transform="matrix(0 1 -1 0 126 0)"/></svg>')
+    parts.append(f'<svg x="{input_x+(frame-1)*5}" y="{input_y-(frame-1)*5}" width="{input_w}" height="{input_h}" viewBox="0 0 126 800" preserveAspectRatio="none"><image href="assets/method/frame-{frame}.png" width="800" height="126" transform="matrix(0 1 -1 0 126 0)"/></svg>')
+parts.append('<g class="flow-grid reveal-part" data-reveal="grid">')
 for midi in range(21,109):
     x0,x1=geometry[str(midi)]
-    parts.append(f'<rect class="key-column-grid" x="35" y="{85+x0/800*420}" width="66" height="{(x1-x0)/800*420}" data-source-left="{x0}" data-source-right="{x1}"/>')
-parts += [f'<rect class="example-column" x="35" y="{band_y}" width="66" height="{band_h}"/>',text(78,537,'Input video'),'</g>']
-parts += ['<g class="flow-node enlarged-key" data-node="strip">',f'<path class="extract-guide" d="M101 {band_y} 166 202M101 {band_y+band_h} 166 392"/>',f'<svg x="166" y="202" width="24" height="190" viewBox="{left} 0 {right-left} 126" preserveAspectRatio="none"><image href="assets/method/frame-1.png" width="800" height="126"/></svg>','<rect class="column-border" x="166" y="202" width="24" height="190"/>','</g>']
+    parts.append(f'<rect class="key-column-grid" x="{input_x}" y="{input_y+x0/800*input_h}" width="{input_w}" height="{(x1-x0)/800*input_h}" data-source-left="{x0}" data-source-right="{x1}"/>')
+parts += [f'<rect class="example-column" x="{input_x}" y="{band_y}" width="{input_w}" height="{band_h}"/>',text(78,556,'Input video'),'</g></g>']
+parts += ['<g class="flow-node enlarged-key" data-node="strip">',f'<path class="extract-guide" d="M101 {band_y} {column_x} {column_y}M101 {band_y+band_h} {column_x} {column_y+column_h}"/>',f'<svg class="complete-key" x="{column_x}" y="{column_y}" width="{column_w}" height="{column_h}" viewBox="{left} {crop_top} {right-left} {crop_bottom-crop_top}" preserveAspectRatio="xMidYMid meet"><image href="assets/method/frame-1.png" width="800" height="126"/></svg>',f'<rect class="column-border" x="{column_x}" y="{column_y}" width="{column_w}" height="{column_h}"/>','</g>']
 parts += ['<g class="flow-node" data-node="projection"><path class="projection-shape" d="M230 233 297 269V302L230 339Z"/>',text(259,292,'proj.'),'</g>']
 parts += ['<g class="flow-node" data-node="embedding"><circle class="embedding-plus" cx="337" cy="285" r="16"/>',text(337,292,'+'),text(337,398,'Key &amp; time'),text(337,423,'embedding'),'</g>']
 
@@ -52,10 +58,10 @@ parts.append(matrix(395,'features'))
 parts.append('<g class="flow-node" data-node="blocks">')
 for i,kind in enumerate('CCTCCTCCTCC'):
     x=559+i*24
-    parts += [f'<g class="model-block kind-{kind}" data-block="{i}">',f'<path class="block-front" d="M{x} 248h17v99h-17Z"/>',f'<path class="block-top" d="M{x} 248l6-7h17l-6 7Z"/>',f'<path class="block-side" d="M{x+17} 248l6-7v99l-6 7Z"/>','</g>']
+    parts += [f'<g class="model-block reveal-part kind-{kind}" data-block="{i}">',f'<path class="block-front" d="M{x} 248h17v99h-17Z"/>',f'<path class="block-top" d="M{x} 248l6-7h17l-6 7Z"/>',f'<path class="block-side" d="M{x+17} 248l6-7v99l-6 7Z"/>','</g>']
 for temporal,x,y in [(False,621,52),(True,621,395)]:
     kind='T' if temporal else 'C'
-    parts.append(f'<g class="operator operator-{kind}"><rect class="operator-box" x="{x}" y="{y}" width="218" height="141" rx="11"/>')
+    parts.append(f'<g class="operator reveal-part operator-{kind}" data-reveal="{kind}"><rect class="operator-box" x="{x}" y="{y}" width="218" height="141" rx="11"/>')
     parts.append(text(x+109,y+28,f'{"Temporal" if temporal else "Cross-key"} block ({kind})','operator-title'))
     gx,gy=x+45,y+51
     for row in range(6):
@@ -65,7 +71,7 @@ for temporal,x,y in [(False,621,52),(True,621,395)]:
     if temporal:parts.append(text(x+153,y+84,'convolution','operator-label'))
     else:parts += [text(x+153,y+77,'local','operator-label'),text(x+153,y+101,'attention','operator-label')]
     parts.append('</g>')
-parts += ['<path class="detail-wire wire-C" d="M564 241 621 152"/>','<path class="detail-wire wire-T" d="M616 347 635 395"/>','</g>']
+parts += ['<path class="detail-wire reveal-part wire-C" data-reveal="C" d="M564 241 621 152"/>','<path class="detail-wire reveal-part wire-T" data-reveal="T" d="M616 347 635 395"/>','</g>']
 parts += ['<g class="flow-node" data-node="norm"><rect class="norm-shape" x="862" y="259" width="108" height="52" rx="8"/>',text(916,292,'LayerNorm','norm'),'</g>']
 parts.append(matrix(1002,'output-features'))
 for name,y,title in [('notes',157,'Transcription'),('fingers',418,'Piano fingering')]:
@@ -80,7 +86,7 @@ for name,y,title in [('notes',157,'Transcription'),('fingers',418,'Piano fingeri
     else:parts += ['<svg x="1356" y="345" width="157" height="150" viewBox="1758 380 224 142"><image href="assets/overview.png" width="2000" height="619"/></svg>']
     parts.append('</g>')
 parts.append('</svg>')
-markup='<div class="method-flow" aria-label="Animated method information flow">'+''.join(parts)+'</div>\n<div class="method-tools"><button type="button" id="flow-motion" aria-pressed="false">Pause animation</button></div>'
+markup='<div class="method-flow" aria-label="Animated method information flow">'+''.join(parts)+'</div>\n<div class="method-tools"><button type="button" id="flow-motion">Replay</button></div>'
 path=PAGE/'index.html'
 html=path.read_text()
 html=re.sub(r'(<section class="wrap" id="how">\s*<h2>Method</h2>).*?(</section>)',lambda m:m[1]+'\n'+markup+'\n'+m[2],html,count=1,flags=re.S)

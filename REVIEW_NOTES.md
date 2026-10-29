@@ -21,21 +21,26 @@ per-key features, `CCTCCTCCTCC`, LayerNorm and two parallel heads. Cross-key
 attention acts across neighboring keys; temporal convolution acts over time.
 The five input frames in `assets/method/` are rectified frames 30–34 of the
 Moonlight demo (800×126), so the demo's measured key bounds apply exactly.
-The SVG rotates the image +90°: hands left, keys right. It outlines all 88
-measured key columns, then enlarges an anonymous representative column upright.
-There is no pitch label or separate note demo. The measured example ROI is
-x=313.30–322.71; it spans one key, rather than a hand-drawn broad band.
+The SVG rotates the image +90°: hands left, keys right. The keyboard is enlarged
+to 76×484 display units, retaining its original aspect ratio. A clear white key
+away from the hands supplies the anonymous upright magnification. Its measured
+column is x=564.02–579.80. Only the magnified illustration crops to keybed rows
+2–102, and display width/height preserve that crop's natural ratio. This does
+not alter model input or predictions. There is no pitch label or note demo.
 
-The method loops slowly from left to right in about 37 seconds while visible.
-It highlights input, extracted column, projection, embedding, the full feature
-matrix, the 11 interleaved blocks, normalization, the output matrix and both
-heads. Each matrix highlights as a whole, with no row/column stepping or
-moving blue packet. The extracted column appears gradually. A pause button
-allows inspection; animation stops off screen, in a hidden tab, or under
-reduced-motion preferences. The original figure link and progress controls
-are removed. The blue projection/matrices, teal and orange C/T components,
-perspective blocks, and green heads follow Fig. 1 without its outer panels.
-The sequence is an explanatory schematic, not live inference.
+Initially only the keyboard appears. A roughly 17-second sequence adds all
+88 measured columns, the enlarged key, projection, embedding, the full token
+matrix, the 11 blocks one at a time, normalization, the output matrix and both
+heads. Existing parts remain visible, while unreached parts and their connecting
+arrows stay hidden. Current steps have stronger fills and outlines. Matrices
+highlight as a whole, without row/column stepping or moving blue packets.
+
+The animation plays once and leaves the complete diagram visible. Replay
+clears the constructed parts and starts again at the keyboard. It pauses off
+screen or in a hidden tab; reduced-motion preferences show the full static
+diagram. Blue projection/matrices, teal and orange C/T components, perspective
+blocks, and green heads follow Fig. 1 without its outer panels. This remains
+an explanatory schematic, not live inference.
 
 Results retain Table 2's note-recognition F1 at 50 ms and finger accuracy.
 Both comparisons are displayed together, vertically stacked, with no metric
@@ -117,6 +122,6 @@ do not replace a human assessment of the music or key-contact timing.
 For later style/control changes, `python3 scripts/check_review.py --ui-only`
 checks the UI without repeating the already verified media playback sequence.
 For final spacing or crop adjustments, add `--layout-only` to skip the full
-37-second animation-cycle check while keeping the static UI and pause checks.
+animation build check while keeping the static UI and replay checks.
 
 After approval, deployment to `gh-pages` is a separate release action.

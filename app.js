@@ -43,7 +43,8 @@ class Studio {
     this.reference = false;
     this.userPaused = true;
     this.visible = false;
-    this.sound = false;
+    this.sound = true;
+    this.userMuted = false;
     this.track = this.training ? "refpedal" : "pred";
     this.loadToken = 0;
     this.ready = false;
@@ -64,7 +65,7 @@ class Studio {
         <canvas class="roll" tabindex="0" role="img" aria-label="Interactive piano roll. Click a note to inspect it. Use left and right arrows to move through the performance."></canvas>
         <div class="roll-detail"><span class="note-inspect">Loading…</span><span class="roll-hint">Click a note to inspect it</span></div>
       </div>
-      <div class="transport"><button class="play-button" aria-label="Play performance" disabled>${icons.play}</button><span class="time-label">0:00 / 0:20</span><input class="seek" type="range" min="0" max="20" step="0.01" value="0" aria-label="Playback position in seconds"><button class="sound-button" aria-pressed="false">${icons.muted}<span>Unmute</span></button></div>`;
+      <div class="transport"><button class="play-button" aria-label="Play performance" disabled>${icons.play}</button><span class="time-label">0:00 / 0:20</span><input class="seek" type="range" min="0" max="20" step="0.01" value="0" aria-label="Playback position in seconds"><button class="sound-button" aria-pressed="true">${icons.sound}<span>Mute</span></button></div>`;
     this.video = $("video", el);
     this.video.muted = true;
     this.video.volume = .8;
@@ -110,7 +111,10 @@ class Studio {
   bind() {
     $$(".studio-tabs button", this.el).forEach(btn => btn.addEventListener("click", () => this.load(btn.dataset.id)));
     this.playBtn.addEventListener("click", () => {
-      if (this.video.paused) { this.userPaused = false; this.selected = null; this.play(); }
+      if (this.video.paused) {
+        if (!this.userMuted) { claimAudio(this); this.sound = true; this.video.muted = false; this.updateSound(); }
+        this.userPaused = false; this.selected = null; this.play();
+      }
       else this.pause(true);
     });
     $(".fingers-button", this.el).addEventListener("click", e => {
@@ -128,9 +132,10 @@ class Studio {
     });
     this.seek.addEventListener("input", () => this.seekTo(Number(this.seek.value)));
     this.soundBtn.addEventListener("click", () => {
-      if (this.sound) this.silence();
+      if (this.sound) { this.userMuted = true; this.silence(); }
       else {
         claimAudio(this);
+        this.userMuted = false;
         this.sound = true;
         this.updateSound();
         this.video.muted = false;
@@ -242,6 +247,8 @@ class Studio {
   play() {
     if (!this.ready) return;
     this.video.play().catch(() => {
+      // Browsers that refuse audible playback still play the video muted.
+      if (!this.video.muted) { this.silence(); this.play(); return; }
       this.playBtn.innerHTML = icons.play;
       this.playBtn.setAttribute("aria-label", "Play performance");
     });

@@ -9,7 +9,6 @@
   .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
   header.hero { max-width:1100px; padding-top:66px; padding-bottom:12px; text-align:center; }
   h1 { margin:0 auto 26px; font-size:clamp(1.9rem,4.1vw,3rem); line-height:1.16; letter-spacing:-.035em; font-weight:600; }
-  h1 .project-name { display:block; margin-bottom:10px; font-size:.62em; letter-spacing:-.02em; }
   .authors { font-size:1.16rem; line-height:1.8; }
   .authors > span { color:var(--accent); white-space:nowrap; }
   sup { font-size:.65em; }
@@ -77,7 +76,8 @@
   .abstract .wrap { max-width:880px; }
   .abstract p { margin:0; text-align:justify; }
   footer { margin-top:70px; padding:40px 0 48px; background:#f5f5f5; color:var(--muted); font-size:.88rem; }
-  footer .cols { display:grid; grid-template-columns:1fr 1fr; gap:35px; }
+  footer .foot-block + .foot-block { margin-top:28px; }
+  footer p { margin:0; max-width:none; }
   footer h4 { color:var(--fg); margin:0 0 12px; font-size:1.1rem; }
   footer pre { padding:16px; background:#eaeaea; border-radius:4px; white-space:pre-wrap; font-size:.85rem; }
   @media(max-width:640px) {
@@ -85,7 +85,6 @@
     header.hero { padding-top:36px; }
     .authors { font-size:1rem; }
     .authors .aff { font-size:.88rem; }
-    footer .cols { grid-template-columns:1fr; gap:20px; }
     section.wrap { padding-top:44px; }
     h2 { font-size:1.65rem; }
     .abstract p { text-align:left; }

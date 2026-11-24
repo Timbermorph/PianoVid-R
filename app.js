@@ -64,7 +64,7 @@ class Studio {
         <canvas class="roll" tabindex="0" role="img" aria-label="Interactive piano roll. Click a note to inspect it. Use left and right arrows to move through the performance."></canvas>
         <div class="roll-detail"><span class="note-inspect">Loading…</span><span class="roll-hint">Click a note to inspect it</span></div>
       </div>
-      <div class="transport"><button class="play-button" aria-label="Play performance" disabled>${icons.play}</button><span class="time-label">0:00 / 0:20</span><input class="seek" type="range" min="0" max="20" step="0.01" value="0" aria-label="Playback position in seconds"><button class="sound-button" aria-pressed="false">${icons.muted}<span>Sound off</span></button></div>`;
+      <div class="transport"><button class="play-button" aria-label="Play performance" disabled>${icons.play}</button><span class="time-label">0:00 / 0:20</span><input class="seek" type="range" min="0" max="20" step="0.01" value="0" aria-label="Playback position in seconds"><button class="sound-button" aria-pressed="false">${icons.muted}<span>Unmute</span></button></div>`;
     this.video = $("video", el);
     this.video.muted = true;
     this.video.volume = .8;
@@ -257,7 +257,7 @@ class Studio {
   }
   updateSound() {
     this.soundBtn.setAttribute("aria-pressed", String(this.sound));
-    this.soundBtn.innerHTML = `${this.sound ? icons.sound : icons.muted}<span>Sound ${this.sound ? "on" : "off"}</span>`;
+    this.soundBtn.innerHTML = `${this.sound ? icons.sound : icons.muted}<span>${this.sound ? "Mute" : "Unmute"}</span>`;
   }
   seekTo(t) {
     if (!this.ready) return;

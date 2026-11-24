@@ -34,9 +34,9 @@
 <a class="skip" href="#demo">Skip to videos</a>
 <main id="top">
 <header class="hero wrap">
-    <h1><span class="project-name">PianoLite &amp; PianoVid-R</span>A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition</h1>
+    <h1>A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition</h1>
     <div class="authors">
-      <span><a href="https://timbermorph.github.io/">Jianzhe Liu</a><sup>*1,2</sup></span> &nbsp;·&nbsp; <span><a href="https://www.linkedin.com/in/danqingchen-0b57b2205/">Danqing Chen</a><sup>*1,2</sup></span> &nbsp;·&nbsp; <span><a href="https://www.linkedin.com/in/inken-gruener/">Inken Grüner</a><sup>1</sup></span> &nbsp;·&nbsp; <span><a href="https://akoepke.github.io/">A. Sophia Koepke</a><sup>1,2,3</sup></span>
+      <span><a href="https://timbermorph.github.io/">Jianzhe Liu</a><sup>*1,2</sup></span> &nbsp;·&nbsp; <span><a href="https://scholar.google.com/citations?user=JKnUpH4AAAAJ&amp;hl=en">Danqing Chen</a><sup>*1,2</sup></span> &nbsp;·&nbsp; <span><a href="https://www.linkedin.com/in/inken-gruener/">Inken Grüner</a><sup>1</sup></span> &nbsp;·&nbsp; <span><a href="https://akoepke.github.io/">A. Sophia Koepke</a><sup>1,2,3</sup></span>
       <div class="aff"><span><sup>1</sup>Technical University of Munich</span> &nbsp; <span><sup>2</sup>MCML</span> &nbsp; <span><sup>3</sup>University of Tübingen, Tübingen AI Center</span></div>
     </div>
     <p class="contribution"><sup>*</sup> Equal contribution</p>
@@ -52,7 +52,6 @@
 <section class="wrap" id="demo" aria-label="Performance videos">
  <p class="teaser-caption"><strong>Notes and fingers, from silent piano video.</strong></p>
  <div class="studio" id="main-studio" data-clips="hero,rhapsody,traumerei"></div>
- <p class="caption">Sound is synthesized from predicted notes or the piano’s recorded MIDI.</p>
 </section>
 <section class="abstract" id="abstract">
     <div class="wrap">
@@ -2094,8 +2093,12 @@
  <p class="caption score-credit">Beethoven, Op. 27 No. 2, bars 1–6. Edition: Stewart Holmes, <a href="https://www.mutopiaproject.org/">Mutopia Project</a>, <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>.</p>
 </section>
   <footer>
-    <div class="wrap cols">
-      <div>
+    <div class="wrap">
+      <section class="foot-block" aria-labelledby="ack">
+        <h4 id="ack">Acknowledgements</h4>
+        <p>We thank Quirin Lohr, Felix Neumann, and Felix Wu for their help with the recording setup, and the Deutsches Museum for providing the Disklavier. We also thank the 80 pianists who took part in the recordings for PianoVid-R, in particular our colleagues at the Chair for Computer Vision and Artificial Intelligence at TUM.</p>
+      </section>
+      <section class="foot-block" aria-labelledby="bibtex">
         <h4 id="bibtex">Citation <button type="button" id="bib-copy">Copy BibTeX</button></h4>
         <pre id="bib">@misc{liu2026pianolite,
   title   = {A Video Dataset and Key-Aligned Model for Visual Piano
@@ -2105,13 +2108,7 @@
   url = {https://timbermorph.github.io/PianoLite/},
   year    = {2026}
 }</pre>
-      </div>
-      <div>
-        <h4>PianoLite · PianoVid-R</h4>
-        <p style="margin:0">Technical University of Munich · MCML · University of Tübingen<br>
-        Contact: jianzhe.liu@tum.de<br>
-        <a href="https://github.com/Timbermorph/PianoLite">Code and model weights</a> · <a href="https://huggingface.co/datasets/Timbermorph/PianoVid-R">PianoVid-R on Hugging Face</a></p>
-      </div>
+      </section>
     </div>
   </footer>
 

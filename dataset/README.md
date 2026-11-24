@@ -38,7 +38,7 @@ release.
 
 Download: [Hugging Face](https://huggingface.co/datasets/Timbermorph/PianoVid-R). License and terms: see the main README.
 
-## PianoVAM (transfer, few-shot adaptation, in-domain comparison)
+## PianoVAM (transfer and few-shot adaptation)
 
 Download PianoVAM v1.1 from [Hugging Face](https://huggingface.co/datasets/PianoVAM/PianoVAM_v1)
 then:

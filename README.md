@@ -123,8 +123,8 @@ python -m pianolite.evaluate --config configs/pianovid_r/pianolite_joint.yml --w
 
 Training writes `runs/<experiment>/last.pth` after every epoch and resumes from it. The
 configs for the paper are in `configs/`: `pianovid_r/` (joint, transcription only, linear
-fingering head), `pianovam/` (in-domain), `transfer/` and `fewshot/` (zero-shot transfer
-and adaptation, run with `scripts/transfer.sh`), and `ablations/`.
+fingering head), `transfer/` and `fewshot/` (zero-shot transfer and adaptation, run with
+`scripts/transfer.sh`), and `ablations/`.
 
 ## Citation
 

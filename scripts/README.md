@@ -25,8 +25,8 @@ anticipate displayed frames by 40 ms, without changing prediction/audio times.
 The Moonlight Sonata comparison covers bars 1–6 in two systems. The printed
 edition supplies rhythm, voice layout and phrasing; model pitches and fingers
 are preserved. MIDI retains predicted onset/offset times. The edition itself
-is engraved with the same settings (`assets/hero_score_edition.svg`) and shown
-below the prediction. Optional red symbols mark model differences from the
+is engraved with the same settings (`assets/hero_score_edition.svg`); the
+"Original score" switch shows it in place of the prediction. Optional red symbols mark model differences from the
 recorded MIDI and fingering labels; differences between the player and the
 edition are not marked. Differences are hidden by default.
 

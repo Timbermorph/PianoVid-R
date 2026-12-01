@@ -36,7 +36,8 @@ timestamps are unchanged.
 
 The Moonlight display is edition-aligned: two systems, six bars, rhythm and
 phrasing from Mutopia; predicted pitches and fingers remain unchanged. The
-original score is shown below the prediction in the same engraving.
+original score, in the same engraving, replaces the prediction when its
+switch is on.
 The method diagram shows the Fig. 1 pipeline as a static figure; each module
 lifts slightly when the pointer is over it.
 Both result comparisons are visible in a vertical stack. The score's

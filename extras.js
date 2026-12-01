@@ -1,8 +1,16 @@
 "use strict";
 (() => {
   const check=document.getElementById('score-differences'), graphic=document.getElementById('score-graphic');
-  function toggle(){graphic.classList.toggle('hide-differences',!check.checked);document.querySelector('.score-legend').hidden=!check.checked}
-  check.addEventListener('change',toggle);
+  const original=document.getElementById('score-original'), prediction=document.getElementById('score-prediction'), edition=document.getElementById('score-edition');
+  // The original score replaces the prediction in place; differences belong to the prediction only.
+  function toggle(){
+    const showOriginal=original.checked;
+    prediction.classList.toggle('inactive',showOriginal);edition.classList.toggle('inactive',!showOriginal);
+    check.disabled=showOriginal;
+    graphic.classList.toggle('hide-differences',!check.checked);
+    document.querySelector('.score-legend').hidden=!check.checked||showOriginal;
+  }
+  check.addEventListener('change',toggle);original.addEventListener('change',toggle);
   toggle();
   // Inline only this local SVG so differences can be hidden without changing the notation.
   if (!graphic.querySelector('svg')) fetch('assets/hero_score.svg').then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(text=>{

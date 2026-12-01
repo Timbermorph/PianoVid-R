@@ -164,7 +164,15 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;curso
 .score-panel .score-tools{margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
 .score-panel .score-legend{margin:0;padding:10px 16px;border-bottom:1px solid var(--line)}
 .score-panel .score-card{margin:0;padding:16px 16px 6px}
-.score-panel .score-card+.score-card{border-top:1px solid var(--line)}
+/* Both scores share one cell, so switching between them does not move the page. */
+.score-stack{display:grid}
+.score-stack>.score-card{grid-area:1/1;min-width:0}
+.score-stack>.score-card.inactive{visibility:hidden}
+.score-switches{display:flex;flex-wrap:wrap;gap:10px}
+.difference-switch.original-switch input{accent-color:#356da5}
+.difference-switch.original-switch:has(input:checked){border-color:#356da5;background:#f3f7fb;color:#245982}
+.difference-switch:has(input:disabled){opacity:.45;cursor:default}
+.difference-switch input:disabled{cursor:default}
 .score-panel .score-card figcaption{margin-bottom:2px}
 .difference-switch{display:inline-flex;align-items:center;gap:10px;padding:9px 15px;border:2px solid #9da9b6;border-radius:6px;background:#fff;font-weight:600;cursor:pointer;min-height:46px;color:#414d5b}
 .difference-switch input{width:21px;height:21px;flex:none;margin:0;cursor:pointer;accent-color:#a52c3d}

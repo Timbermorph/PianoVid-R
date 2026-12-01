@@ -104,7 +104,10 @@ for xx,yy,w in [(1373,105,91),(1405,140,68),(1373,174,56),(1427,207,67)]:
 inner += [text(1435,259,'Onset · hold','output-label'),text(1435,284,'Offset · velocity','output-label')]
 parts.append(module('notes',(1356,81,159,212),inner))
 parts.append(module('fingers-head',(1186,368,132,100),['<rect class="head-shape" x="1186" y="368" width="132" height="100" rx="13"/>',text(1252,396,'Piano','head-label'),text(1252,421,'fingering','head-label'),text(1252,446,'head','head-label')]))
-parts.append(module('fingers',(1356,345,157,150),['<svg x="1356" y="345" width="157" height="150" viewBox="1758 380 224 142"><image href="assets/overview.png" width="2000" height="619"/></svg>']))
+# The viewport has the aspect of the crop, so nothing outside the crop shows
+# (the caption text below the hands in Fig. 1 is cut off).
+hand_h=157*176/224
+parts.append(module('fingers',(1356,418-hand_h/2,157,hand_h),[f'<svg x="1356" y="{418-hand_h/2}" width="157" height="{hand_h}" viewBox="1758 372 224 176"><image href="assets/overview.png" width="2000" height="619"/></svg>']))
 parts.append('</svg>')
 markup='<div class="method-flow" aria-label="Method overview">'+''.join(parts)+'</div>'
 path=PAGE/'index.html'

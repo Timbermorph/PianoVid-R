@@ -152,9 +152,11 @@ def run(c):
     check('removed generalization and jargon', "!document.body.innerText.match(/chorales|On50|Off100|Generalization|Zero-shot|adaptation/i)")
     check('two score systems', "document.querySelectorAll('#score-graphic .system').length===2")
     check('beams and slurs', "document.querySelectorAll('#score-graphic .beam').length>=20 && document.querySelectorAll('#score-graphic .slur').length>=5")
-    check('four distinct score markings', "['model-finger','played-finger','model-note','played-note'].every(k=>document.querySelector('#score-graphic .'+k))")
+    check('only model errors are marked', "['model-finger','model-note'].every(k=>document.querySelector('#score-graphic .'+k)) && !document.querySelector('#score-graphic .played-finger,#score-graphic .played-note')")
+    c.js("document.getElementById('score').scrollIntoView({behavior:'instant'})");c.wait(.6)
+    check('original score in the same engraving', "(()=>{const a=document.querySelector('#score-graphic>svg'),b=document.querySelector('img[src$=\"hero_score_edition.svg\"]');return !!b && b.complete && b.naturalWidth>0 && Math.abs(a.getBoundingClientRect().width-b.getBoundingClientRect().width)<1})()")
     check('complete six-bar hero', 'studios[0].data.duration===31.44 && Math.abs(studios[0].video.duration-31.44)<.1')
-    check('no original figure or manual controls', "!document.querySelector('.original-figure,#flow-progress,#flow-back,#flow-next,.flow-packet')")
+    check('no original figure or manual controls', "!document.querySelector('.original-figure,#flow-progress,#flow-back,#flow-next,.flow-packet,#flow-motion')")
     check('no named note in method', "!document.getElementById('how').textContent.match(/G♯3|G#3|G-sharp/)")
     check('multiple measured input columns', "document.querySelectorAll('.key-column-grid').length===88")
     check('upright enlarged anonymous column', "!!document.querySelector('.enlarged-key svg') && !document.querySelector('.enlarged-key image').hasAttribute('transform')")
@@ -166,42 +168,15 @@ def run(c):
     check('differences hidden by default', "!document.getElementById('score-differences').checked && document.getElementById('score-graphic').classList.contains('hide-differences') && [...document.querySelectorAll('#score-graphic .diff-mark')].every(g=>getComputedStyle(g).display==='none') && document.querySelector('.score-legend').hidden")
     c.js('document.getElementById("score-differences").click()')
     check('difference switch reveals marks', "!document.getElementById('score-graphic').classList.contains('hide-differences') && !document.querySelector('.score-legend').hidden")
-    check('strong colored difference symbols', "[...document.querySelectorAll('#score-graphic .diff-mark path,#score-graphic .diff-mark ellipse')].every(m=>parseFloat(getComputedStyle(m).strokeWidth)>=2.8 && ['rgb(177, 39, 56)','rgb(166, 93, 8)'].includes(getComputedStyle(m).stroke))")
+    check('strong colored difference symbols', "[...document.querySelectorAll('#score-graphic .diff-mark path,#score-graphic .diff-mark ellipse')].every(m=>parseFloat(getComputedStyle(m).strokeWidth)>=2.8 && getComputedStyle(m).stroke==='rgb(177, 39, 56)')")
     c.js('document.getElementById("score-differences").click()')
     check('difference switch hides marks again', "document.getElementById('score-graphic').classList.contains('hide-differences')")
     c.js("document.getElementById('how').scrollIntoView({behavior:'instant'})");c.wait(.2)
-    check('animation starts when visible', "document.querySelector('.method-flow').dataset.running==='true'")
-    check('initially only the keyboard is visible', "[...document.querySelectorAll('.flow-node')].filter(n=>getComputedStyle(n).visibility==='visible').map(n=>n.dataset.node).join(',')==='input' && getComputedStyle(document.querySelector('.flow-grid')).visibility==='hidden' && [...document.querySelectorAll('.flow-wire')].every(n=>getComputedStyle(n).visibility==='hidden')")
-    check('replay control', "document.getElementById('flow-motion').textContent==='Replay' && !document.getElementById('flow-motion').hasAttribute('aria-pressed')")
+    check('static complete diagram', "!document.getElementById('flow-motion') && [...document.querySelectorAll('.flow-node,.model-block,.flow-wire,.flow-grid')].every(n=>getComputedStyle(n).visibility==='visible' && getComputedStyle(n).opacity==='1')")
+    check('every module has a fixed hit area and a lifting group', "document.querySelectorAll('.flow-node').length===14 && [...document.querySelectorAll('.flow-node')].every(n=>n.querySelector(':scope>.hit') && n.querySelector(':scope>.lift'))")
+    check('matrix: key 1, stack, key 88', "[...document.querySelectorAll('.feature-matrix')].every(m=>{const ys=[...new Set([...m.querySelectorAll('.feature-cell')].map(c=>c.getAttribute('y')))].map(Number).sort((a,b)=>a-b);const gaps=ys.slice(1).map((y,i)=>y-ys[i]);return ys.length===9 && gaps[0]>40 && gaps[7]>40 && gaps.slice(1,7).every(g=>g===33)})")
     check('complete key keeps its natural proportions', "(()=>{const k=document.querySelector('.complete-key'),v=k.viewBox.baseVal;return v.height===100 && Math.abs(k.width.baseVal.value/k.height.baseVal.value-v.width/v.height)<.001 && k.width.baseVal.value>=32})()")
-    c.screenshot('desktop-method-initial')
-    if '--layout-only' not in sys.argv:
-        seen=[];blocks=set();counts=[];prefix_ok=True;matrix_checked=False;strip_checked=False
-        for _ in range(130):
-            state=c.js("(()=>{const f=document.querySelector('.method-flow'),b=f.querySelector('.active-block');return {node:f.dataset.node,done:f.dataset.completed,block:b?.dataset.block,parts:f.querySelectorAll('.flow-node.revealed').length,layers:[...f.querySelectorAll('.model-block.revealed')].map(n=>Number(n.dataset.block))}})()")
-            if not seen or seen[-1]!=state['node']:
-                seen.append(state['node']);print('animation build',state['node'],flush=True)
-            counts.append(state['parts'])
-            prefix_ok=prefix_ok and state['layers']==list(range(len(state['layers'])))
-            if state['node']=='blocks' and state.get('block') is not None:blocks.add(int(state['block']))
-            if state['node']=='strip' and not strip_checked:
-                c.wait(.45);c.screenshot('desktop-method-key');strip_checked=True
-            if state['node']=='features' and not matrix_checked:
-                c.wait(.4)
-                check('whole feature matrix highlights together', "document.querySelectorAll('.feature-matrix.active').length===1 && document.querySelectorAll('.feature-matrix.active .feature-cell').length===45 && new Set([...document.querySelectorAll('.feature-matrix.active .feature-cell:not(.sample-cell)')].map(c=>getComputedStyle(c).fill)).size===1 && !document.querySelector('.active-row')")
-                c.screenshot('desktop-method-matrix');matrix_checked=True
-            if state['done']=='true':break
-            c.wait(.18)
-        check('progressive animation order',json.dumps(seen)+".join(',')==='input,grid,strip,projection,embedding,features,blocks,norm,output-features,heads'")
-        check('revealed structure accumulates',json.dumps(counts)+' .every((n,i,a)=>!i||n>=a[i-1])')
-        check('layers appear one at a time in order',str(prefix_ok).lower()+' && '+str(len(blocks))+'===11')
-        check('completed diagram remains visible', "document.querySelector('.method-flow').dataset.completed==='true' && document.querySelector('.method-flow').dataset.running==='false' && [...document.querySelectorAll('.flow-node,.model-block,.flow-wire,.flow-grid')].every(n=>getComputedStyle(n).visibility==='visible')")
-        c.wait(.8)
-        check('does not loop automatically', "document.querySelector('.method-flow').dataset.completed==='true' && document.querySelector('.method-flow').dataset.node==='heads'")
-        check('both heads finish together', "['notes','fingers'].every(n=>document.querySelector('[data-node='+n+']').classList.contains('active'))")
-        c.screenshot('desktop-method-complete')
-    c.js("document.getElementById('flow-motion').click()");c.wait(.15)
-    check('replay resets to the keyboard', "document.querySelector('.method-flow').dataset.completed==='false' && document.querySelector('.method-flow').dataset.node==='input' && [...document.querySelectorAll('.flow-node.revealed')].map(n=>n.dataset.node).join(',')==='input' && !document.querySelector('.flow-grid.revealed,.model-block.revealed,.flow-wire.revealed')")
+    c.screenshot('desktop-method')
     check('original component palette retained', "document.querySelectorAll('.kind-C').length===8 && document.querySelectorAll('.kind-T').length===3 && getComputedStyle(document.querySelector('.head-shape')).stroke==='rgb(82, 142, 60)' && getComputedStyle(document.querySelector('.projection-shape')).stroke==='rgb(64, 120, 188)'")
     if '--ui-only' not in sys.argv:
         for studio_index, tags in [(0,['hero','rhapsody','traumerei']),(1,['train_1','train_2','train_4'])]:
@@ -237,7 +212,7 @@ def run(c):
         c.js('window.scrollTo({top:0,behavior:"instant"})');c.wait(.2);c.screenshot('mobile-'+str(width), True)
     c.call('Emulation.setEmulatedMedia',dict(features=[dict(name='prefers-reduced-motion',value='reduce')]))
     c.wait(.2)
-    check('reduced motion', 'studios.every(s=>s.video.paused) && document.querySelector(".method-flow").dataset.running==="false" && document.querySelector(".method-flow").dataset.completed==="true"')
+    check('reduced motion', 'studios.every(s=>s.video.paused)')
     exceptions=[e for e in c.events if e.get('method')=='Runtime.exceptionThrown']
     check('no JavaScript exceptions',json.dumps(len(exceptions))+'===0')
     failed=[e for e in c.events if e.get('method')=='Network.responseReceived' and e['params']['response']['status']>=400]

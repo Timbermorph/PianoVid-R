@@ -61,7 +61,7 @@ class Studio {
       </div>
       <div class="video-viewport"><video muted playsinline preload="metadata" aria-label="Silent piano performance"></video><svg class="key-overlay" aria-hidden="true"></svg><span class="video-badge">Silent input</span></div>
       <div class="roll-section">
-        <div class="roll-top"><span class="eyebrow">${this.training ? "Recorded notes and finger labels" : "Predicted notes"}</span><div class="roll-legend"><span><i class="dot"></i>Left hand</span><span><i class="dot right"></i>Right hand</span><span class="ref-legend" hidden><i class="dot ref"></i>Reference</span></div></div>
+        <div class="roll-top"><span class="eyebrow">${this.training ? "Recorded notes and fingering labels" : "Predicted notes"}</span><div class="roll-legend"><span><i class="dot"></i>Left hand</span><span><i class="dot right"></i>Right hand</span><span class="ref-legend" hidden><i class="dot ref"></i>Reference</span></div></div>
         <canvas class="roll" tabindex="0" role="img" aria-label="Interactive piano roll. Click a note to inspect it. Use left and right arrows to move through the performance."></canvas>
         <div class="roll-detail"><span class="note-inspect">Loading…</span><span class="roll-hint">Click a note to inspect it</span></div>
       </div>
@@ -364,11 +364,11 @@ class Studio {
   }
   drawReadout(active) {
     if (this.selected) {
-      const n = this.selected, hand = n.h === 0 ? "Left" : n.h === 1 ? "Right" : "Unlabelled";
+      const n = this.selected, hand = n.h === 0 ? "Left" : n.h === 1 ? "Right" : "Unlabeled";
       const ref = n.refFinger && this.reference ? ` · reference: ${n.refHand === 0 ? "L" : "R"}${n.refFinger}` : "";
       this.readout.innerHTML = `${noteName(n.m)} <span class="note-hand ${n.h === 1 ? "right" : ""}">${hand}${n.f ? ` ${n.f}` : ""}</span> · ${(n.off - n.on).toFixed(2)} s${ref}`;
     } else {
-      this.readout.innerHTML = active.length ? active.slice(0, 5).map(n => `<span class="note-hand ${n.h === 1 ? "right" : ""}">${noteName(n.m)} · ${n.h === 0 ? "L" : n.h === 1 ? "R" : ""}${n.f || "unlabelled"}</span>`).join(" &nbsp; ") : "No key pressed.";
+      this.readout.innerHTML = active.length ? active.slice(0, 5).map(n => `<span class="note-hand ${n.h === 1 ? "right" : ""}">${noteName(n.m)} · ${n.h === 0 ? "L" : n.h === 1 ? "R" : ""}${n.f || "unlabeled"}</span>`).join(" &nbsp; ") : "No key pressed.";
     }
   }
 }

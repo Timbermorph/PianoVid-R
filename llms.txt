@@ -8,7 +8,7 @@ Dataset: https://huggingface.co/datasets/Timbermorph/PianoVid-R
 Preprint link: pending release; no arXiv ID assigned on this page.
 
 PianoVid-R: 39.6 hours, 80 pianists, 814,554 piano-recorded note onsets.
-98% of notes have finger labels. Splits share no pianist.
+98% of notes have fingering labels. Splits share no pianist.
 PianoLite preserves one token per key, with eight cross-key attention blocks
 and three temporal convolution blocks, then separate note and fingering heads.
 
@@ -26,27 +26,22 @@ and extra notes; values are on a 0–100 scale.
 | V2R | 59.3 |
 | Lee et al. | 26.3 |
 
-Finger accuracy: correct hand and finger over all labelled reference onsets,
+Finger accuracy: correct hand and finger over all labeled reference onsets,
 independently of note detection. PianoLite: 80.9%; Lee et al.: 47.4%.
 
-Three performance demos and three labelled training clips. Predictions are
+Three performance demos and three labeled training clips. Predictions are
 precomputed. Sound is synthesized from notes, not microphone audio. Overlay
 onsets anticipate the video by one source frame (40 ms); prediction and audio
 timestamps are unchanged.
 
 The Moonlight display is edition-aligned: two systems, six bars, rhythm and
-phrasing from Mutopia; predicted pitches and fingers remain unchanged.
-The method diagram builds the Fig. 1 pipeline from left to right in about
-8 seconds. Initially only the keyboard is visible; columns, an upright complete
-key, projection, embedding, tokens and successive model layers appear in order.
-Parts accumulate, matrices highlight together, and the original component
-colors are retained. It plays once, then stays complete; Replay restarts it.
-Reduced motion shows the complete static diagram.
-Both result comparisons are visible in a vertical stack. The Moonlight Sonata
-score's difference symbols are hidden by default and can be enabled explicitly.
-Optional bold symbols distinguish model-note errors, model-finger errors, played-note
-deviations and played-finger differences from explicitly printed fingering.
-A different played fingering is not necessarily a mistake.
+phrasing from Mutopia; predicted pitches and fingers remain unchanged. The
+original score is shown below the prediction in the same engraving.
+The method diagram shows the Fig. 1 pipeline as a static figure; each module
+lifts slightly when the pointer is over it.
+Both result comparisons are visible in a vertical stack. The score's
+difference symbols are hidden by default and can be enabled explicitly. They
+mark model errors only: a wrong or missing note, and a wrong finger.
 
-Printed edition and derived engraving: Stewart Holmes / Mutopia, 2007,
+Edition and derived engravings: Stewart Holmes / Mutopia, 2007,
 CC BY-SA 2.5, https://creativecommons.org/licenses/by-sa/2.5/.

@@ -8,12 +8,6 @@
   "layout": "two systems, bars 1\u20133 and 4\u20136",
   "notation": "Edition supplies bar positions, triplet rhythm, voices and slurs. Model pitches/fingers are preserved; this display is not a blind rhythm transcription.",
   "marks": {
-    "n0004": [
-      {
-        "kind": "played-finger",
-        "message": "Played R4; edition R5. Fingering choices may vary."
-      }
-    ],
     "n0009": [
       {
         "kind": "model-note",
@@ -26,53 +20,13 @@
         "message": "Predicted R4; played R5"
       }
     ],
-    "n0033": [
-      {
-        "kind": "played-finger",
-        "message": "Played R3; edition R2. Fingering choices may vary."
-      }
-    ],
-    "n0034": [
-      {
-        "kind": "played-finger",
-        "message": "Played R5; edition R4. Fingering choices may vary."
-      }
-    ],
     "n0035": [
       {
         "kind": "model-finger",
         "message": "Predicted L5; played R1"
       }
     ],
-    "n0040": [
-      {
-        "kind": "played-note",
-        "message": "Played MIDI 65; edition MIDI 66"
-      }
-    ],
-    "n0056": [
-      {
-        "kind": "played-finger",
-        "message": "Played R3; edition R4. Fingering choices may vary."
-      }
-    ],
-    "n0057": [
-      {
-        "kind": "played-finger",
-        "message": "Played R4; edition R5. Fingering choices may vary."
-      }
-    ],
-    "n0059": [
-      {
-        "kind": "played-finger",
-        "message": "Played R2; edition R3. Fingering choices may vary."
-      }
-    ],
     "n0060": [
-      {
-        "kind": "played-finger",
-        "message": "Played R4; edition R5. Fingering choices may vary."
-      },
       {
         "kind": "model-note",
         "message": "Model MIDI 61; played MIDI 63"
@@ -104,18 +58,6 @@
         "message": "Model missed MIDI 68"
       }
     ],
-    "n0070": [
-      {
-        "kind": "played-finger",
-        "message": "Played R4; edition L4. Fingering choices may vary."
-      }
-    ],
-    "n0073": [
-      {
-        "kind": "played-finger",
-        "message": "Played R3; edition R4. Fingering choices may vary."
-      }
-    ],
     "n0094": [
       {
         "kind": "model-note",
@@ -142,97 +84,97 @@
     ]
   },
   "fingering_ids": {
-    "n0002": "d11zpk3z",
-    "n0003": "h1tojwta",
-    "n0004": "kbr1yno",
-    "n0005": "p1v5wvrh",
-    "n0006": "thrxu6d",
-    "n0007": "w9li4qp",
-    "n0008": "bi7hf47",
-    "n0010": "fstpj3w",
-    "n0011": "k192k5lv",
-    "n0012": "osdxweq",
-    "n0013": "r36mlgb",
-    "n0014": "xlbbq92",
-    "n0015": "bgdtw2w",
-    "n0017": "u8801e3",
-    "n0018": "y1d2stq0",
-    "n0019": "b1k8kl62",
-    "n0020": "gm27820",
-    "n0021": "kwnuh5k",
-    "n0022": "ndafb11",
-    "n0023": "s7blc2z",
-    "n0024": "wt3rgp1",
-    "n0025": "z36pvqp",
-    "n0026": "e1kzdndf",
-    "n0027": "iuo479z",
-    "n0028": "l1e896r2",
-    "n0029": "qn3u458",
-    "n0030": "t1yjdyb",
-    "n0032": "m9hj08e",
-    "n0033": "q19rggre",
-    "n0034": "t1t2en7d",
-    "n0035": "x1qbv9ll",
-    "n0036": "b4aqtvu",
-    "n0037": "e10o00yu",
-    "n0038": "jts40xo",
-    "n0039": "nez6wtm",
-    "n0040": "r2v40m7",
-    "n0041": "v18vn6ig",
-    "n0042": "y1c4vd0t",
-    "n0043": "ckhjnx1",
-    "n0044": "h15ueoss",
-    "n0045": "k3akkhu",
-    "n0046": "p1a92gtw",
-    "n0047": "tcab5mb",
-    "n0049": "o1oec2zp",
-    "n0050": "s1n2xcc8",
-    "n0051": "w2qe8qo",
-    "n0052": "bgji4es",
-    "n0053": "fq2piia",
-    "n0054": "ixwzcyk",
-    "n0055": "ncefhr2",
-    "n0056": "rt81rqm",
-    "n0057": "vl2w4cb",
-    "n0058": "a1s6l6f9",
-    "n0059": "e6qf9r7",
-    "n0060": "itjrem6",
-    "n0062": "p61vf96",
-    "n0063": "t1eovfmq",
-    "n0102": "y11hoc0x",
-    "n0067": "v19f4ecz",
-    "n0068": "b18uugx8",
-    "n0069": "feni5iq",
-    "n0070": "j1nnjp24",
-    "n0071": "pvtn183",
-    "n0072": "tgirpon",
-    "n0073": "w1123yd7",
-    "n0074": "c4ahc8q",
-    "n0075": "gzzj1yh",
-    "n0076": "j10b3f19",
-    "n0077": "p1rjcqll",
-    "n0078": "t1rkeicz",
-    "n0079": "wk3pput",
-    "n0080": "clx8bzv",
-    "n0081": "g1jy06ol",
-    "n0082": "k1a95arw",
-    "n0101": "ooy75f7",
-    "n0083": "gvj8vyh",
-    "n0084": "lyfjm3y",
-    "n0085": "p4sbuvw",
-    "n0086": "v1fda98t",
-    "n0087": "z1okc3xu",
-    "n0088": "dkugnul",
-    "n0089": "i1y6ttku",
-    "n0090": "mm191xk",
-    "n0091": "qvk7ktr",
-    "n0092": "v1hmivvx",
-    "n0093": "z1a01vu5",
-    "n0095": "f1qw75q5",
-    "n0096": "j1a5ai35",
-    "n0098": "qso7aa4",
-    "n0099": "u1wmithn",
-    "n0100": "ya285oq"
+    "n0002": "ujh7yti",
+    "n0003": "y1pfm2wm",
+    "n0004": "bah2urv",
+    "n0005": "h1o5hdox",
+    "n0006": "ljayn11",
+    "n0007": "orq4ykj",
+    "n0008": "u18547ug",
+    "n0010": "y1hxas0j",
+    "n0011": "e1mthpx9",
+    "n0012": "i13gqb6j",
+    "n0013": "lh7tnxh",
+    "n0014": "r12i26pt",
+    "n0015": "v3wxa8n",
+    "n0017": "p1er9a7j",
+    "n0018": "tx0ilj3",
+    "n0019": "w10xoint",
+    "n0020": "c1m89hi2",
+    "n0021": "gz64snq",
+    "n0022": "jr7y48v",
+    "n0023": "p1aznd1r",
+    "n0024": "t1oxaz2b",
+    "n0025": "w1agze55",
+    "n0026": "cr3z3ry",
+    "n0027": "g1h3rfg9",
+    "n0028": "jhpqv79",
+    "n0029": "ojdri0u",
+    "n0030": "r1ppxkn7",
+    "n0032": "l1lhwd1k",
+    "n0033": "p1ov61qk",
+    "n0034": "s14x51hh",
+    "n0035": "x1gi2jvy",
+    "n0036": "b1091f01",
+    "n0037": "e1vbxmu6",
+    "n0038": "k1r0kdz2",
+    "n0039": "o1vcv8up",
+    "n0040": "sksgq7v",
+    "n0041": "xhsdic3",
+    "n0042": "a1cvojuu",
+    "n0043": "e1ncxhtu",
+    "n0044": "jqlet73",
+    "n0045": "m1otyaze",
+    "n0046": "rmw4cuq",
+    "n0047": "v1clfxdo",
+    "n0049": "rz9m8g2",
+    "n0050": "v4ulykd",
+    "n0051": "z1yj7s2o",
+    "n0052": "fb4ummf",
+    "n0053": "j1372wp1",
+    "n0054": "mp7u0ox",
+    "n0055": "skz5wvv",
+    "n0056": "w1d0y76e",
+    "n0057": "ajik90h",
+    "n0058": "g74kamm",
+    "n0059": "k11h8ocr",
+    "n0060": "o1mc31hi",
+    "n0062": "v1uuqcp2",
+    "n0063": "za7lsy8",
+    "n0102": "ehyv0yo",
+    "n0067": "b14kmiw1",
+    "n0068": "i1lftkx7",
+    "n0069": "m1sv9fee",
+    "n0070": "qk15jo0",
+    "n0071": "x1jwii6g",
+    "n0072": "b3kuif7",
+    "n0073": "ef4h280",
+    "n0074": "lviu1ix",
+    "n0075": "p5pvk6p",
+    "n0076": "snb4fzu",
+    "n0077": "z1wtq4g9",
+    "n0078": "d1x8lwzg",
+    "n0079": "gczt1n5",
+    "n0080": "myng7vi",
+    "n0081": "q1sk2m5n",
+    "n0082": "u108ytwz",
+    "n0101": "ytyvial",
+    "n0083": "qyu5wch",
+    "n0084": "vv86wzd",
+    "n0085": "z10mlo66",
+    "n0086": "g6mh70u",
+    "n0087": "k19faahv",
+    "n0088": "o4j0t92",
+    "n0089": "ua0rcqs",
+    "n0090": "ylvqull",
+    "n0091": "clq7tvb",
+    "n0092": "i1ce8dgd",
+    "n0093": "m1s4llir",
+    "n0095": "t1rju22u",
+    "n0096": "xwfjfn1",
+    "n0098": "ex7z2hc",
+    "n0099": "i17j475b",
+    "n0100": "m10hhzil"
   },
   "extra_predictions": [
     {

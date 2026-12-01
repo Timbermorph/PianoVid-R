@@ -3,10 +3,12 @@
 Run in the sheets environment after prepare_review_assets.py. This is an
 edition-aligned display: bar/voice layout, triplet rhythm and phrasing come
 from the credited Mutopia edition, while pitches and finger numbers come
-from the saved model output. Recorded MIDI distinguishes model errors from
-the player's deviations. Sparse printed fingers are comparison choices,
-not a unique ground-truth fingering. Raw prediction MIDI is exported by the
-asset preparation script; comparison annotations stay in the SVG/JSON.
+from the saved model output. Optional marks show where the model differs from
+the recorded MIDI and fingering labels; differences between the player and
+the edition are not marked. The edition itself is engraved a second time
+with the same settings, so both scores share one form. Raw prediction MIDI is
+exported by the asset preparation script; comparison annotations stay in the
+SVG/JSON.
 """
 import copy
 import json
@@ -28,8 +30,8 @@ patterns = [[56, 61, 64] * 4, [56, 61, 64] * 4,
             [56, 60, 66, 56, 61, 64, 56, 61, 63, 54, 60, 63],
             [52, 56, 61, 56, 61, 64, 56, 61, 64, 56, 61, 64],
             [56, 63, 66] * 4]
-# Finger marks explicitly printed in the source; the edition gives none for
-# the other notes, and no "wrong played finger" is inferred for those notes.
+# Finger marks explicitly printed in the source (triplet voice); the edition
+# gives none for the other notes.
 printed_fingers = {(0, 0): 1, (0, 1): 3, (0, 2): 5,
                    (2, 0): 1, (2, 1): 2, (2, 2): 4, (2, 7): 3, (2, 8): 5,
                    (3, 1): 2, (3, 2): 5, (3, 4): 3, (3, 5): 5,
@@ -39,6 +41,11 @@ slurs = {(2, 0): 'start', (2, 5): 'stop', (2, 6): 'start', (2, 11): 'stop',
          (3, 0): 'start', (3, 11): 'stop'}
 for k in range(4):
     slurs[(4, k * 3)] = 'start'; slurs[(4, k * 3 + 2)] = 'stop'
+# Bass chords of the edition: (beat, duration, pitches) per bar.
+bass_groups_all = [[(0, 48, [37, 49])], [(0, 48, [35, 47])], [(0, 24, [33, 45]), (2, 24, [30, 42])],
+                   [(0, 24, [32, 44]), (2, 24, [32, 44])], [(0, 48, [37, 44, 49])], [(0, 48, [36, 44, 48])]]
+# Fingers the edition prints above bass chords: (bar, chord index) -> finger.
+printed_bass_fingers = {(2, 1): 5, (3, 0): 4, (3, 1): 5}
 
 
 def align(expected, actual, begin, end):
@@ -82,12 +89,18 @@ def predicted(ref):
 
 
 marks = {}
-score = ET.Element('score-partwise', version='4.0')
-work = ET.SubElement(score, 'work'); ET.SubElement(work, 'work-title').text = ''
-identification = ET.SubElement(score, 'identification')
-ET.SubElement(identification, 'rights').text = 'Edition-aligned comparison derived from Stewart Holmes / Mutopia, CC BY-SA 2.5 (2007). Predicted pitches and fingering: PianoLite.'
-pl = ET.SubElement(score, 'part-list'); sp = ET.SubElement(pl, 'score-part', id='P1'); ET.SubElement(sp, 'part-name').text = ''
-part = ET.SubElement(score, 'part', id='P1')
+
+
+def new_score(rights):
+    score = ET.Element('score-partwise', version='4.0')
+    work = ET.SubElement(score, 'work'); ET.SubElement(work, 'work-title').text = ''
+    identification = ET.SubElement(score, 'identification')
+    ET.SubElement(identification, 'rights').text = rights
+    pl = ET.SubElement(score, 'part-list'); sp = ET.SubElement(pl, 'score-part', id='P1'); ET.SubElement(sp, 'part-name').text = ''
+    return score, ET.SubElement(score, 'part', id='P1')
+
+
+score, part = new_score('Edition-aligned comparison derived from Stewart Holmes / Mutopia, CC BY-SA 2.5 (2007). Predicted pitches and fingering: PianoLite.')
 serial = 0
 accidentals = {}
 
@@ -99,7 +112,7 @@ def sub(parent, name, value=None, **attrs):
 
 
 def note(measure, midi, duration, voice, staff, *, chord=False, finger='', triplet=False,
-         beam=None, slur=None, hide=False, markers=None, stem=None, tuplet=None):
+         beam=None, slur=None, hide=False, markers=None, stem=None, tuplet=None, tuplet_number=False):
     global serial
     serial += 1; nid = f'n{serial:04}'
     n = sub(measure, 'note', id=nid)
@@ -110,7 +123,7 @@ def note(measure, midi, duration, voice, staff, *, chord=False, finger='', tripl
         # C-sharp minor / E-major spelling, including B-sharp.
         spelling = [('C', 0), ('C', 1), ('D', 0), ('D', 1), ('E', 0), ('F', 0), ('F', 1), ('G', 0), ('G', 1), ('A', 0), ('A', 1), ('B', 0)]
         step, alter = spelling[midi % 12]; octave = midi // 12 - 1
-        if midi == 60: step, alter, octave = 'B', 1, 3
+        if midi % 12 == 0: step, alter, octave = 'B', 1, octave - 1
         pitch = sub(n, 'pitch'); sub(pitch, 'step', step)
         if alter: sub(pitch, 'alter', alter)
         sub(pitch, 'octave', octave)
@@ -132,21 +145,18 @@ def note(measure, midi, duration, voice, staff, *, chord=False, finger='', tripl
         notations = sub(n, 'notations')
         if finger: sub(sub(notations, 'technical'), 'fingering', finger, id='f'+nid, placement='below' if voice == 2 else 'above')
         if slur: sub(notations, 'slur', type=slur, number='1', placement='below' if voice == 2 else 'above')
-        if tuplet: sub(notations, 'tuplet', type=tuplet, number='1', bracket='no', **{'show-number':'actual'})
+        # Every group of three is a tuplet, so that the voices line up in time;
+        # only the first group shows the number, as in the edition.
+        if tuplet: sub(notations, 'tuplet', type=tuplet, number='1', bracket='no', **{'show-number': 'actual' if tuplet_number else 'none'})
     if markers: marks[nid] = markers
     return n
 
 
 def comparison(ref, expected_pitch, edition_finger=None, edition_hand=None):
     p = predicted(ref)
+    # Only model errors are marked. Where the player departs from the edition
+    # (another note or another finger), nothing is marked.
     tags = []
-    if ref is None:
-        tags.append(dict(kind='played-note', message=f'Not played: edition MIDI {expected_pitch}'))
-    elif ref['m'] != expected_pitch:
-        tags.append(dict(kind='played-note', message=f'Played MIDI {ref["m"]}; edition MIDI {expected_pitch}'))
-    if ref is not None and edition_finger and ref['f']:
-        if ref['f'] != edition_finger or ref['h'] != edition_hand:
-            tags.append(dict(kind='played-finger', message=f'Played {"LR"[ref["h"]]}{ref["f"]}; edition {"LR"[edition_hand]}{edition_finger}. Fingering choices may vary.'))
     if ref is not None and (p is None or p['m'] != ref['m']):
         tags.append(dict(kind='model-note', message=f'Model missed MIDI {ref["m"]}' if p is None else f'Model MIDI {p["m"]}; played MIDI {ref["m"]}'))
     if p and ref and ref['f'] and (p['f'] != ref['f'] or p['h'] != ref['h']):
@@ -156,7 +166,14 @@ def comparison(ref, expected_pitch, edition_finger=None, edition_hand=None):
 
 
 reference_extras = []
-for bar in range(6):
+def triplet_stem(bar, k):
+    # Edition layout: stems down under the melody in bars 5 and 6, except the
+    # group written on the lower staff at the start of bar 5.
+    return 'down' if (bar == 4 and k >= 3) or bar == 5 else 'up'
+
+
+def start_measure(part, bar):
+    """Bar with the shared layout: two systems (bars 1-3, 4-6), C-sharp minor, cut time."""
     accidentals.clear()
     measure = sub(part, 'measure', number=bar + 1)
     if bar in (0, 3):
@@ -169,6 +186,11 @@ for bar in range(6):
         sub(a, 'staves', 2)
         for staff, sign, line in [(1, 'G', 2), (2, 'F', 4)]:
             clef = sub(a, 'clef', number=staff); sub(clef, 'sign', sign); sub(clef, 'line', line)
+    return measure
+
+
+for bar in range(6):
+    measure = start_measure(part, bar)
     begin, end = bounds[bar:bar + 2]
     # First voice: melody, kept separate from the triplet accompaniment.
     melody = [n for n in refs if begin - .05 <= n['on'] < end - .05 and n['m'] >= 68]
@@ -198,12 +220,11 @@ for bar in range(6):
         sounding = [j for j in range(k//3*3,k//3*3+3) if items[j][0] is not None]
         beam = None if len(sounding)<2 or p is None else 'begin' if k==sounding[0] else 'end' if k==sounding[-1] else 'continue'
         note(measure, p['m'] if p else None, 4, 2, 2 if bar == 4 and k < 3 else 1, finger=fing, triplet=True,
-             beam=beam, slur=slurs.get((bar, k)), markers=tags, stem='down' if bar >= 4 and k >= 3 else 'up',
-             tuplet='start' if bar==0 and k==0 else 'stop' if bar==0 and k==2 else None)
+             beam=beam, slur=slurs.get((bar, k)), markers=tags, stem=triplet_stem(bar, k),
+             tuplet=(None, None, 'stop')[k % 3] if k % 3 else 'start', tuplet_number=bar == 0 and k == 0)
     sub(sub(measure, 'backup'), 'duration', 48)
     # Third voice: recorded bass chords, at the edition's chord positions.
-    bass_groups = [[(0, 48, [37, 49])], [(0, 48, [35, 47])], [(0, 24, [33, 45]), (2, 24, [30, 42])],
-                   [(0, 24, [32, 44]), (2, 24, [32, 44])], [(0, 48, [37, 44, 49])], [(0, 48, [36, 44, 48])]][bar]
+    bass_groups = bass_groups_all[bar]
     bass = [n for n in refs if begin - .05 <= n['on'] < end - .05 and n['m'] < 52]
     consumed = set()
     for beat, duration, pitches in bass_groups:
@@ -236,12 +257,40 @@ for p in extra_predictions:
          markers=[dict(kind='model-note', message=f'Extra predicted MIDI {p["m"]}; no recorded note within 50 ms')])
     if beat < 11: sub(sub(measure, 'forward'), 'duration', (11 - beat) * 4)
 
+# The edition itself, with the same voices, layout and engraving settings.
+# Text directions and dynamics of the print are left out, as in the prediction.
+edition_score, edition_part = new_score('Bars 1-6 after the edition by Stewart Holmes / Mutopia, CC BY-SA 2.5 (2007).')
+for bar in range(6):
+    measure = start_measure(edition_part, bar)
+    if bar < 4:
+        note(measure, None, 48, 1, 1, hide=True)
+    elif bar == 4:
+        note(measure, None, 24, 1, 1, hide=True); note(measure, None, 12, 1, 1)
+        note(measure, 68, 9, 1, 1, stem='up', beam='begin'); note(measure, 68, 3, 1, 1, stem='up', beam='end')
+    else:
+        note(measure, 68, 36, 1, 1, stem='up')
+        note(measure, 68, 9, 1, 1, stem='up', beam='begin'); note(measure, 68, 3, 1, 1, stem='up', beam='end')
+    sub(sub(measure, 'backup'), 'duration', 48)
+    for k, pitch in enumerate(patterns[bar]):
+        finger = printed_fingers.get((bar, k))
+        note(measure, pitch, 4, 2, 2 if bar == 4 and k < 3 else 1, finger=str(finger) if finger else '', triplet=True,
+             beam=('begin', 'continue', 'end')[k % 3], slur=slurs.get((bar, k)), stem=triplet_stem(bar, k),
+             tuplet=(None, None, 'stop')[k % 3] if k % 3 else 'start', tuplet_number=bar == 0 and k == 0)
+    sub(sub(measure, 'backup'), 'duration', 48)
+    for chord_index, (beat, duration, pitches) in enumerate(bass_groups_all[bar]):
+        finger = printed_bass_fingers.get((bar, chord_index))
+        for j, pitch in enumerate(pitches):
+            note(measure, pitch, duration, 3, 2, chord=j > 0, stem='up',
+                 finger=str(finger) if finger and j == len(pitches) - 1 else '')
+edition_xml = '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(edition_score, encoding='unicode')
+
 xml = '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(score, encoding='unicode')
 (ASSETS / 'hero_score.musicxml').write_text(xml)
 tk = verovio.toolkit()
 opts = dict(scale=45, pageWidth=2300, pageHeight=3000, adjustPageHeight=True, breaks='encoded',
             header='none', footer='none', pageMarginTop=25, pageMarginBottom=25, pageMarginLeft=15, pageMarginRight=15,
-            svgViewBox=True, svgRemoveXlink=True, spacingStaff=14, spacingSystem=18)
+            svgViewBox=True, svgRemoveXlink=True, spacingStaff=14, spacingSystem=18,
+            minLastJustification=0)  # the second system fills the line as well
 assert tk.setOptions(opts)
 assert tk.loadData(xml)
 assert tk.getPageCount() == 1
@@ -262,4 +311,9 @@ metadata = dict(recording=data['recording'], start=data['start'], duration=data[
 # SVG marks need rendered positions. The local QA helper measures the exported
 # SVG in Chrome, then writes the final standalone, annotated SVG.
 (ASSETS / 'hero_score.svg').write_text(svg)
+tk = verovio.toolkit()
+assert tk.setOptions(opts)
+assert tk.loadData(edition_xml)
+assert tk.getPageCount() == 1
+(ASSETS / 'hero_score_edition.svg').write_text(tk.renderToSVG(1))
 print('Engraved', len(preds), 'predicted notes;', len(extra_predictions), 'extra;', len(marks), 'marked symbols;', svg.count('class="system"'), 'systems')

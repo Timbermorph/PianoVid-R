@@ -26,8 +26,8 @@ Each recording pairs the video with the MIDI recorded by the Disklavier, so onse
 releases and velocities come from the instrument rather than from audio transcription. Video
 and MIDI are aligned to within one frame for almost every recording. Fingering labels are
 derived from the video by reconstructing the hands in 3D and matching fingertips to the
-keys at each onset; a manual check agrees with 95.6% of them, and every disagreement is on
-the correct hand. All pianists consented to the recording and its release.
+keys at each onset; a manual check of 1,000 test frames agrees with 97.1% of them. All
+pianists consented to the recording and its release.
 
 | | Hours | Pianists | Onsets | Note labels | Finger labels |
 |---|---|---|---|---|---|

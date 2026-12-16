@@ -3,7 +3,7 @@
 Jianzhe Liu\*, Danqing Chen\*, Inken Grüner, A. Sophia Koepke
 Technical University of Munich · MCML · University of Tübingen, Tübingen AI Center
 
-[Project page](https://timbermorph.github.io/PianoLite/) · [PianoVid-R dataset](https://huggingface.co/datasets/Timbermorph/PianoVid-R) · [Checkpoints](https://github.com/Timbermorph/PianoLite/releases/tag/v1.0)
+[Project page](https://timbermorph.github.io/PianoVid-R/) · [PianoVid-R dataset](https://huggingface.co/datasets/Timbermorph/PianoVid-R) · [Checkpoints](https://github.com/Timbermorph/PianoVid-R/releases/tag/v1.0)
 
 ![PianoLite](assets/overview.png)
 
@@ -67,7 +67,7 @@ root.
 
 ## Checkpoints
 
-Download the files from the [release](https://github.com/Timbermorph/PianoLite/releases/tag/v1.0)
+Download the files from the [release](https://github.com/Timbermorph/PianoVid-R/releases/tag/v1.0)
 into `checkpoints/`.
 
 | File | Predicts | Trained on | Config | Thresholds |
@@ -132,7 +132,7 @@ fingering head), `transfer/` and `fewshot/` (zero-shot transfer and adaptation, 
 @misc{liu2026pianolite,
   title   = {A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition},
   author  = {Liu, Jianzhe and Chen, Danqing and Gr{\"u}ner, Inken and Koepke, A. Sophia},
-  url     = {https://timbermorph.github.io/PianoLite/},
+  url     = {https://timbermorph.github.io/PianoVid-R/},
   year    = {2026}
 }
 ```

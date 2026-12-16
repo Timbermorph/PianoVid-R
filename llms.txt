@@ -1,9 +1,9 @@
-# PianoLite and PianoVid-R
+# PianoVid-R and PianoLite
 
 A Video Dataset and Key-Aligned Model for Visual Piano Transcription and Fingering Recognition.
 Jianzhe Liu, Danqing Chen, Inken Grüner, A. Sophia Koepke.
 
-Code/weights: https://github.com/Timbermorph/PianoLite
+Code/weights: https://github.com/Timbermorph/PianoVid-R
 Dataset: https://huggingface.co/datasets/Timbermorph/PianoVid-R
 Preprint link: pending release; no arXiv ID assigned on this page.
 
